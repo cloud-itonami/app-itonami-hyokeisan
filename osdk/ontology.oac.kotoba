@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-hyokeisan
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.hyokeisanworkbook.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-hyokeisan")
+  (:iri-base "https://itonami.cloud/ns/hyokeisan-workbook#")
+
+  (class :hyokeisan-workbook/WorkbookSheet
+    (:extends [:kotoba/Resource])
+    (:implements [:hyokeisan-workbook/DomainGovernedArtifact])
+    (:primary-key :hyokeisan-workbook/entityId)
+    (:required [:hyokeisan-workbook/entityId :hyokeisan-workbook/sheetName :hyokeisan-workbook/rowExtent :hyokeisan-workbook/columnExtent :hyokeisan-workbook/isDefault :hyokeisan-workbook/lastModified])
+    (:invariant "If formulaText is non-empty then computedValue must not be null; if isScalarInput is true then rawValue must parse as a single numeric or st")
+    (:meaning "Guards cell value consistency between rawValue and computedValue after formula evaluation."))
+
+  (class :hyokeisan-workbook/GridCell
+    (:extends [:kotoba/Resource])
+    (:implements [:hyokeisan-workbook/DomainGovernedArtifact])
+    (:primary-key :hyokeisan-workbook/entityId)
+    (:required [:hyokeisan-workbook/entityId :hyokeisan-workbook/cellAddress :hyokeisan-workbook/rawValue :hyokeisan-workbook/computedValue :hyokeisan-workbook/formulaText :hyokeisan-workbook/isMultiline :hyokeisan-workbook/isScalarInput])
+    (:invariant "Once capturedAt is set and isCorrupt is false, no property of the snapshot may change.")
+    (:meaning "Ensures captured snapshots are never mutated after creation."))
+
+  (class :hyokeisan-workbook/FormulaEngine
+    (:extends [:kotoba/Resource])
+    (:implements [:hyokeisan-workbook/DomainGovernedArtifact])
+    (:primary-key :hyokeisan-workbook/entityId)
+    (:required [:hyokeisan-workbook/entityId :hyokeisan-workbook/engineVersion :hyokeisan-workbook/supportsDecimalFixedPoint :hyokeisan-workbook/supportsExactDivision :hyokeisan-workbook/maxFormulaDepth :hyokeisan-workbook/lastAuditTimestamp])
+    (:invariant "If hasInflightTransaction is true then hasPendingUnload must also be true until commit completes.")
+    (:meaning "Enforces that durable store transactions are all-or-nothing."))
+
+  (class :hyokeisan-workbook/GridSnapshot
+    (:extends [:kotoba/Resource])
+    (:implements [:hyokeisan-workbook/DomainGovernedArtifact])
+    (:primary-key :hyokeisan-workbook/entityId)
+    (:required [:hyokeisan-workbook/entityId :hyokeisan-workbook/snapshotDigest :hyokeisan-workbook/cellCount :hyokeisan-workbook/isCorrupt :hyokeisan-workbook/capturedAt :hyokeisan-workbook/storageBackend])
+    (:invariant "migrationStatus must not be 'completed' if hasCorruptPrefix is true and no recovery evidence exists.")
+    (:meaning "Prevents migration of workbooks with unrecoverable corruption."))
+
+  (class :hyokeisan-workbook/DurableStore
+    (:extends [:kotoba/Resource])
+    (:implements [:hyokeisan-workbook/DomainGovernedArtifact])
+    (:primary-key :hyokeisan-workbook/entityId)
+    (:required [:hyokeisan-workbook/entityId :hyokeisan-workbook/storeName :hyokeisan-workbook/hasPendingUnload :hyokeisan-workbook/hasInflightTransaction :hyokeisan-workbook/draftPolicy :hyokeisan-workbook/lastSyncedAt])
+    (:invariant "Any formula evaluation chain must not exceed FormulaEngine.maxFormulaDepth.")
+    (:meaning "Prevents stack overflow from deeply nested formula references."))
+
+  (class :hyokeisan-workbook/LegacyWorkbook
+    (:extends [:kotoba/Resource])
+    (:implements [:hyokeisan-workbook/DomainGovernedArtifact])
+    (:primary-key :hyokeisan-workbook/entityId)
+    (:required [:hyokeisan-workbook/entityId :hyokeisan-workbook/sourceFormat :hyokeisan-workbook/hasCorruptPrefix :hyokeisan-workbook/hasUntitledSheets :hyokeisan-workbook/migrationStatus :hyokeisan-workbook/importedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A workbook imported from a legacy format requiring migration and normalization."))
+
+  (relation :hyokeisan-workbook/sheetContainsCell
+    (:from :hyokeisan-workbook/WorkbookSheet)
+    (:to :hyokeisan-workbook/GridCell)
+    (:foreign-key :hyokeisan-workbook/entityId))
+
+  (relation :hyokeisan-workbook/cellEvaluatedBy
+    (:from :hyokeisan-workbook/GridCell)
+    (:to :hyokeisan-workbook/FormulaEngine)
+    (:foreign-key :hyokeisan-workbook/entityId))
+
+  (relation :hyokeisan-workbook/sheetSnapshottedAs
+    (:from :hyokeisan-workbook/WorkbookSheet)
+    (:to :hyokeisan-workbook/GridSnapshot)
+    (:foreign-key :hyokeisan-workbook/entityId))
+
+  (relation :hyokeisan-workbook/snapshotPersistedIn
+    (:from :hyokeisan-workbook/GridSnapshot)
+    (:to :hyokeisan-workbook/DurableStore)
+    (:foreign-key :hyokeisan-workbook/entityId))
+
+  (relation :hyokeisan-workbook/legacyMigratedTo
+    (:from :hyokeisan-workbook/LegacyWorkbook)
+    (:to :hyokeisan-workbook/WorkbookSheet)
+    (:foreign-key :hyokeisan-workbook/entityId))
+
+  (action :hyokeisan-workbook/evaluate-cell-formula
+    (:target :hyokeisan-workbook/GridCell)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Trigger formula evaluation for a cell using the FormulaEngine, updating computedValue."))
+
+  (action :hyokeisan-workbook/capture-grid-snapshot
+    (:target :hyokeisan-workbook/GridSnapshot)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create an immutable snapshot of the current workbook grid state for persistence."))
+
+  (action :hyokeisan-workbook/migrate-legacy-workbook
+    (:target :hyokeisan-workbook/LegacyWorkbook)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Run the migration pipeline to normalize a legacy workbook into current format."))
+
+  (action :hyokeisan-workbook/validate-snapshot-integrity
+    (:target :hyokeisan-workbook/GridSnapshot)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Check snapshot digest and cell count for corruption or near-limit conditions."))
+
+  (action :hyokeisan-workbook/commit-durable-transaction
+    (:target :hyokeisan-workbook/DurableStore)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Finalize an in-flight transaction and flush pending writes to persistent storage."))
+
+)
