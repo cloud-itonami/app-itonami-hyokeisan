@@ -2,7 +2,7 @@
   "actionTypes": {
     "capture-grid-snapshot": {
       "apiName": "capture-grid-snapshot",
-      "description": "Create an immutable snapshot of the current workbook grid state for persistence.",
+      "description": "Creates an immutable snapshot of the current sheet grid state with checksum verification.",
       "displayName": "Capture Grid Snapshot",
       "operations": [
         {
@@ -11,13 +11,22 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "capturedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "CapturedAt",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "cellCount": {
@@ -27,6 +36,24 @@
           "description": "",
           "displayName": "CellCount",
           "required": true,
+          "typeClasses": []
+        },
+        "checksumDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ChecksumDigest",
+          "required": true,
+          "typeClasses": []
+        },
+        "compressionRatio": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "CompressionRatio",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -118,30 +145,30 @@
             }
           }
         },
-        "isCorrupt": {
+        "isNearLimit": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsCorrupt",
-          "required": true,
+          "displayName": "IsNearLimit",
+          "required": false,
           "typeClasses": []
         },
-        "snapshotDigest": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SnapshotDigest",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "storageBackend": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "StorageBackend",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -169,15 +196,42 @@
     },
     "commit-durable-transaction": {
       "apiName": "commit-durable-transaction",
-      "description": "Finalize an in-flight transaction and flush pending writes to persistent storage.",
+      "description": "Commits a validated workbook mutation as a durable transaction with egress policy enforcement.",
       "displayName": "Commit Durable Transaction",
       "operations": [
         {
-          "objectTypeApiName": "DurableStore",
+          "objectTypeApiName": "DurableTransaction",
           "type": "createObject"
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "commitSequence": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "CommitSequence",
+          "required": true,
+          "typeClasses": []
+        },
+        "committedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CommittedAt",
+          "required": true,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -185,15 +239,6 @@
           "description": "",
           "displayName": "CreatedAt",
           "required": true,
-          "typeClasses": []
-        },
-        "draftPolicy": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "DraftPolicy",
-          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -276,39 +321,30 @@
             }
           }
         },
-        "hasInflightTransaction": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "HasInflightTransaction",
-          "required": true,
-          "typeClasses": []
-        },
-        "hasPendingUnload": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "HasPendingUnload",
-          "required": true,
-          "typeClasses": []
-        },
-        "lastSyncedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "LastSyncedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "storeName": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "StoreName",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "statusLabel": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "StatusLabel",
           "required": true,
           "typeClasses": []
         },
@@ -334,157 +370,175 @@
       "rid": "ri.action.commit-durable-transaction",
       "status": "ACTIVE"
     },
-    "evaluate-cell-formula": {
-      "apiName": "evaluate-cell-formula",
-      "description": "Trigger formula evaluation for a cell using the FormulaEngine, updating computedValue.",
-      "displayName": "Evaluate Cell Formula",
+    "record-evidence-artifact": {
+      "apiName": "record-evidence-artifact",
+      "description": "Registers a test or audit evidence record linked to a durable transaction outcome.",
+      "displayName": "Record Evidence Artifact",
       "operations": [
         {
-          "objectTypeApiName": "GridCell",
+          "objectTypeApiName": "EvidenceArtifact",
           "type": "createObject"
         }
       ],
       "parameters": {
-        "cellAddress": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CellAddress",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
           "required": true,
           "typeClasses": []
         },
-        "computedValue": {
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "evidenceType": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EvidenceType",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "isReproducible": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsReproducible",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "passRate": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "ComputedValue",
+          "displayName": "PassRate",
           "required": true,
           "typeClasses": []
         },
-        "createdAt": {
+        "recordedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "egressPermitted": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "entityId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EntityId",
-          "required": true,
-          "typeClasses": []
-        },
-        "executionMode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ExecutionMode",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "VALIDATE_ONLY",
-                    "value": "VALIDATE_ONLY"
-                  },
-                  {
-                    "displayName": "VALIDATE_AND_EXECUTE",
-                    "value": "VALIDATE_AND_EXECUTE"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "formulaText": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "FormulaText",
+          "displayName": "RecordedAt",
           "required": false,
           "typeClasses": []
         },
-        "governanceStatus": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "GovernanceStatus",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "admitted",
-                    "value": "admitted"
-                  },
-                  {
-                    "displayName": "passed",
-                    "value": "passed"
-                  },
-                  {
-                    "displayName": "recorded",
-                    "value": "recorded"
-                  },
-                  {
-                    "displayName": "blocked",
-                    "value": "blocked"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "isMultiline": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsMultiline",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
-        "isScalarInput": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsScalarInput",
-          "required": false,
-          "typeClasses": []
-        },
-        "rawValue": {
+        "scenarioName": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RawValue",
+          "displayName": "ScenarioName",
           "required": true,
           "typeClasses": []
         },
@@ -507,20 +561,29 @@
           "typeClasses": []
         }
       },
-      "rid": "ri.action.evaluate-cell-formula",
+      "rid": "ri.action.record-evidence-artifact",
       "status": "ACTIVE"
     },
-    "migrate-legacy-workbook": {
-      "apiName": "migrate-legacy-workbook",
-      "description": "Run the migration pipeline to normalize a legacy workbook into current format.",
-      "displayName": "Migrate Legacy Workbook",
+    "recover-corrupted-workbook": {
+      "apiName": "recover-corrupted-workbook",
+      "description": "Attempts integrity recovery on a workbook flagged as corrupted, producing a recovery evidence artifact.",
+      "displayName": "Recover Corrupted Workbook",
       "operations": [
         {
-          "objectTypeApiName": "LegacyWorkbook",
+          "objectTypeApiName": "Workbook",
           "type": "createObject"
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -610,100 +673,109 @@
             }
           }
         },
-        "hasCorruptPrefix": {
+        "isCorrupted": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "HasCorruptPrefix",
-          "required": true,
+          "displayName": "IsCorrupted",
+          "required": false,
           "typeClasses": []
         },
-        "hasUntitledSheets": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "HasUntitledSheets",
-          "required": true,
-          "typeClasses": []
-        },
-        "importedAt": {
+        "lastModified": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "ImportedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "migrationStatus": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "MigrationStatus",
-          "required": false,
-          "typeClasses": []
-        },
-        "sourceFormat": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "SourceFormat",
+          "displayName": "LastModified",
           "required": true,
           "typeClasses": []
         },
-        "updatedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "UpdatedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "validationDigest": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ValidationDigest",
-          "required": true,
-          "typeClasses": []
-        }
-      },
-      "rid": "ri.action.migrate-legacy-workbook",
-      "status": "ACTIVE"
-    },
-    "validate-snapshot-integrity": {
-      "apiName": "validate-snapshot-integrity",
-      "description": "Check snapshot digest and cell count for corruption or near-limit conditions.",
-      "displayName": "Validate Snapshot Integrity",
-      "operations": [
-        {
-          "objectTypeApiName": "GridSnapshot",
-          "type": "createObject"
-        }
-      ],
-      "parameters": {
-        "capturedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "CapturedAt",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "cellCount": {
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sheetCount": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "CellCount",
+          "displayName": "SheetCount",
           "required": true,
+          "typeClasses": []
+        },
+        "storageBytes": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "StorageBytes",
+          "required": false,
+          "typeClasses": []
+        },
+        "title": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Title",
+          "required": true,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.recover-corrupted-workbook",
+      "status": "ACTIVE"
+    },
+    "validate-formula-expression": {
+      "apiName": "validate-formula-expression",
+      "description": "Parses and validates a formula expression, detecting circular references and computing evaluation depth.",
+      "displayName": "Validate Formula Expression",
+      "operations": [
+        {
+          "objectTypeApiName": "FormulaExpression",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -731,6 +803,15 @@
           "description": "",
           "displayName": "EntityId",
           "required": true,
+          "typeClasses": []
+        },
+        "evaluationDepth": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "EvaluationDepth",
+          "required": false,
           "typeClasses": []
         },
         "executionMode": {
@@ -795,31 +876,58 @@
             }
           }
         },
-        "isCorrupt": {
+        "isCircular": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsCorrupt",
-          "required": true,
-          "typeClasses": []
-        },
-        "snapshotDigest": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "SnapshotDigest",
-          "required": true,
-          "typeClasses": []
-        },
-        "storageBackend": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "StorageBackend",
+          "displayName": "IsCircular",
           "required": false,
+          "typeClasses": []
+        },
+        "normalizedExpression": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "NormalizedExpression",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "rawExpression": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RawExpression",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "resultType": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ResultType",
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -841,123 +949,115 @@
           "typeClasses": []
         }
       },
-      "rid": "ri.action.validate-snapshot-integrity",
+      "rid": "ri.action.validate-formula-expression",
       "status": "ACTIVE"
     }
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-hyokeisan under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
-    "DurableStore": {
+    "DurableTransaction": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -966,207 +1066,29 @@
       },
       "linkTypes": [
         {
-          "apiName": "persistedSnapshot",
+          "apiName": "validatedSnapshot",
           "cardinality": "ONE",
-          "displayName": "persistedSnapshot",
+          "displayName": "validatedSnapshot",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.GridSnapshot.snapshot-persisted-in.DurableStore",
+          "linkTypeRid": "ri.GridSnapshot.snapshot-validated-by-transaction.DurableTransaction",
           "objectTypeApiName": "GridSnapshot",
           "status": "ACTIVE"
-        }
-      ],
-      "objectType": {
-        "aliases": [],
-        "apiName": "DurableStore",
-        "datasources": [],
-        "description": "Persistent storage layer managing IndexedDB, draft policies, and in-flight transaction state.",
-        "displayName": "Durable Store",
-        "icon": {
-          "color": "#2D72D2",
-          "name": "cube",
-          "type": "blueprint"
         },
-        "pluralDisplayName": "",
-        "primaryKey": "entityId",
-        "properties": {
-          "createdAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "CreatedAt",
-            "rid": "ri.DurableStore.createdAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "draftPolicy": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "DraftPolicy",
-            "rid": "ri.DurableStore.draftPolicy",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "egressPermitted": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "EgressPermitted",
-            "rid": "ri.DurableStore.egressPermitted",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "entityId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "EntityId",
-            "rid": "ri.DurableStore.entityId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "executionMode": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ExecutionMode",
-            "rid": "ri.DurableStore.executionMode",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "governanceStatus": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "GovernanceStatus",
-            "rid": "ri.DurableStore.governanceStatus",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "hasInflightTransaction": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "HasInflightTransaction",
-            "rid": "ri.DurableStore.hasInflightTransaction",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "hasPendingUnload": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "HasPendingUnload",
-            "rid": "ri.DurableStore.hasPendingUnload",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "lastSyncedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "LastSyncedAt",
-            "rid": "ri.DurableStore.lastSyncedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "storeName": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "StoreName",
-            "rid": "ri.DurableStore.storeName",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "updatedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "UpdatedAt",
-            "rid": "ri.DurableStore.updatedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "validationDigest": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ValidationDigest",
-            "rid": "ri.DurableStore.validationDigest",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          }
-        },
-        "rid": "ri.DurableStore",
-        "status": "ACTIVE",
-        "titleProperty": "entityId"
-      },
-      "sharedPropertyTypeMapping": {}
-    },
-    "FormulaEngine": {
-      "implementsInterfaces": [],
-      "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
-          "actionTypes": {},
-          "links": {},
-          "properties": {},
-          "propertiesV2": {}
-        }
-      },
-      "linkTypes": [
         {
-          "apiName": "evaluatedCell",
-          "cardinality": "ONE",
-          "displayName": "evaluatedCell",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.GridCell.cell-evaluated-by.FormulaEngine",
-          "objectTypeApiName": "GridCell",
+          "apiName": "evidenceRecords",
+          "cardinality": "MANY",
+          "displayName": "evidenceRecords",
+          "linkTypeRid": "ri.DurableTransaction.transaction-produces-evidence.EvidenceArtifact",
+          "objectTypeApiName": "EvidenceArtifact",
           "status": "ACTIVE"
         }
       ],
       "objectType": {
         "aliases": [],
-        "apiName": "FormulaEngine",
+        "apiName": "DurableTransaction",
         "datasources": [],
-        "description": "The Wasm-compiled formula evaluation engine that processes cell expressions.",
-        "displayName": "Formula Engine",
+        "description": "A transactional commit record for workbook state changes with integrity guarantees.",
+        "displayName": "Durable Transaction",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1175,120 +1097,132 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "createdAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "CreatedAt",
-            "rid": "ri.FormulaEngine.createdAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "egressPermitted": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "EgressPermitted",
-            "rid": "ri.FormulaEngine.egressPermitted",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "engineVersion": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "EngineVersion",
-            "rid": "ri.FormulaEngine.engineVersion",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DurableTransaction.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "entityId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "EntityId",
-            "rid": "ri.FormulaEngine.entityId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "executionMode": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ExecutionMode",
-            "rid": "ri.FormulaEngine.executionMode",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "governanceStatus": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "GovernanceStatus",
-            "rid": "ri.FormulaEngine.governanceStatus",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "lastAuditTimestamp": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "LastAuditTimestamp",
-            "rid": "ri.FormulaEngine.lastAuditTimestamp",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "maxFormulaDepth": {
+          "commitSequence": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "MaxFormulaDepth",
-            "rid": "ri.FormulaEngine.maxFormulaDepth",
+            "displayName": "CommitSequence",
+            "rid": "ri.DurableTransaction.commitSequence",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "supportsDecimalFixedPoint": {
+          "committedAt": {
             "dataType": {
-              "type": "boolean"
+              "type": "timestamp"
             },
-            "displayName": "SupportsDecimalFixedPoint",
-            "rid": "ri.FormulaEngine.supportsDecimalFixedPoint",
+            "displayName": "CommittedAt",
+            "rid": "ri.DurableTransaction.committedAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "supportsExactDivision": {
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.DurableTransaction.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "egressPermitted": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "SupportsExactDivision",
-            "rid": "ri.FormulaEngine.supportsExactDivision",
+            "displayName": "EgressPermitted",
+            "rid": "ri.DurableTransaction.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.DurableTransaction.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "executionMode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ExecutionMode",
+            "rid": "ri.DurableTransaction.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "governanceStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GovernanceStatus",
+            "rid": "ri.DurableTransaction.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DurableTransaction.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DurableTransaction.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "statusLabel": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "StatusLabel",
+            "rid": "ri.DurableTransaction.statusLabel",
             "status": {
               "type": "active"
             },
@@ -1300,7 +1234,7 @@
               "type": "timestamp"
             },
             "displayName": "UpdatedAt",
-            "rid": "ri.FormulaEngine.updatedAt",
+            "rid": "ri.DurableTransaction.updatedAt",
             "status": {
               "type": "active"
             },
@@ -1312,7 +1246,7 @@
               "type": "string"
             },
             "displayName": "ValidationDigest",
-            "rid": "ri.FormulaEngine.validationDigest",
+            "rid": "ri.DurableTransaction.validationDigest",
             "status": {
               "type": "active"
             },
@@ -1320,16 +1254,238 @@
             "visibility": "NORMAL"
           }
         },
-        "rid": "ri.FormulaEngine",
+        "rid": "ri.DurableTransaction",
         "status": "ACTIVE",
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
-    "GridCell": {
+    "EvidenceArtifact": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
+          "actionTypes": {},
+          "links": {},
+          "properties": {},
+          "propertiesV2": {}
+        }
+      },
+      "linkTypes": [
+        {
+          "apiName": "producingTransaction",
+          "cardinality": "ONE",
+          "displayName": "producingTransaction",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.DurableTransaction.transaction-produces-evidence.EvidenceArtifact",
+          "objectTypeApiName": "DurableTransaction",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "EvidenceArtifact",
+        "datasources": [],
+        "description": "A test or audit evidence record documenting a specific Hyokeisan behavior or recovery scenario.",
+        "displayName": "Evidence Artifact",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "entityId",
+        "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.EvidenceArtifact.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.EvidenceArtifact.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "egressPermitted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "EgressPermitted",
+            "rid": "ri.EvidenceArtifact.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.EvidenceArtifact.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "evidenceType": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EvidenceType",
+            "rid": "ri.EvidenceArtifact.evidenceType",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "executionMode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ExecutionMode",
+            "rid": "ri.EvidenceArtifact.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "governanceStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GovernanceStatus",
+            "rid": "ri.EvidenceArtifact.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "isReproducible": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsReproducible",
+            "rid": "ri.EvidenceArtifact.isReproducible",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.EvidenceArtifact.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "passRate": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "PassRate",
+            "rid": "ri.EvidenceArtifact.passRate",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "recordedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "RecordedAt",
+            "rid": "ri.EvidenceArtifact.recordedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.EvidenceArtifact.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "scenarioName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ScenarioName",
+            "rid": "ri.EvidenceArtifact.scenarioName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "updatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "UpdatedAt",
+            "rid": "ri.EvidenceArtifact.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "validationDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ValidationDigest",
+            "rid": "ri.EvidenceArtifact.validationDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.EvidenceArtifact",
+        "status": "ACTIVE",
+        "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "FormulaExpression": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1342,25 +1498,17 @@
           "cardinality": "ONE",
           "displayName": "parentSheet",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.WorkbookSheet.sheet-contains-cell.GridCell",
-          "objectTypeApiName": "WorkbookSheet",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "evaluatingEngines",
-          "cardinality": "MANY",
-          "displayName": "evaluatingEngines",
-          "linkTypeRid": "ri.GridCell.cell-evaluated-by.FormulaEngine",
-          "objectTypeApiName": "FormulaEngine",
+          "linkTypeRid": "ri.Sheet.sheet-holds-formula.FormulaExpression",
+          "objectTypeApiName": "Sheet",
           "status": "ACTIVE"
         }
       ],
       "objectType": {
         "aliases": [],
-        "apiName": "GridCell",
+        "apiName": "FormulaExpression",
         "datasources": [],
-        "description": "An individual cell within a workbook sheet holding a value, formula, or metadata.",
-        "displayName": "Grid Cell",
+        "description": "A parsed formula expression evaluated by the Hyokeisan formula engine.",
+        "displayName": "Formula Expression",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1369,24 +1517,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "cellAddress": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CellAddress",
-            "rid": "ri.GridCell.cellAddress",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "computedValue": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "ComputedValue",
-            "rid": "ri.GridCell.computedValue",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.FormulaExpression.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1398,7 +1534,7 @@
               "type": "timestamp"
             },
             "displayName": "CreatedAt",
-            "rid": "ri.GridCell.createdAt",
+            "rid": "ri.FormulaExpression.createdAt",
             "status": {
               "type": "active"
             },
@@ -1410,7 +1546,7 @@
               "type": "boolean"
             },
             "displayName": "EgressPermitted",
-            "rid": "ri.GridCell.egressPermitted",
+            "rid": "ri.FormulaExpression.egressPermitted",
             "status": {
               "type": "active"
             },
@@ -1422,7 +1558,19 @@
               "type": "string"
             },
             "displayName": "EntityId",
-            "rid": "ri.GridCell.entityId",
+            "rid": "ri.FormulaExpression.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "evaluationDepth": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "EvaluationDepth",
+            "rid": "ri.FormulaExpression.evaluationDepth",
             "status": {
               "type": "active"
             },
@@ -1434,19 +1582,7 @@
               "type": "string"
             },
             "displayName": "ExecutionMode",
-            "rid": "ri.GridCell.executionMode",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "formulaText": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "FormulaText",
-            "rid": "ri.GridCell.formulaText",
+            "rid": "ri.FormulaExpression.executionMode",
             "status": {
               "type": "active"
             },
@@ -1458,43 +1594,79 @@
               "type": "string"
             },
             "displayName": "GovernanceStatus",
-            "rid": "ri.GridCell.governanceStatus",
+            "rid": "ri.FormulaExpression.governanceStatus",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isMultiline": {
+          "isCircular": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsMultiline",
-            "rid": "ri.GridCell.isMultiline",
+            "displayName": "IsCircular",
+            "rid": "ri.FormulaExpression.isCircular",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isScalarInput": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsScalarInput",
-            "rid": "ri.GridCell.isScalarInput",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "rawValue": {
+          "normalizedExpression": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RawValue",
-            "rid": "ri.GridCell.rawValue",
+            "displayName": "NormalizedExpression",
+            "rid": "ri.FormulaExpression.normalizedExpression",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.FormulaExpression.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "rawExpression": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RawExpression",
+            "rid": "ri.FormulaExpression.rawExpression",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.FormulaExpression.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "resultType": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ResultType",
+            "rid": "ri.FormulaExpression.resultType",
             "status": {
               "type": "active"
             },
@@ -1506,7 +1678,7 @@
               "type": "timestamp"
             },
             "displayName": "UpdatedAt",
-            "rid": "ri.GridCell.updatedAt",
+            "rid": "ri.FormulaExpression.updatedAt",
             "status": {
               "type": "active"
             },
@@ -1518,7 +1690,7 @@
               "type": "string"
             },
             "displayName": "ValidationDigest",
-            "rid": "ri.GridCell.validationDigest",
+            "rid": "ri.FormulaExpression.validationDigest",
             "status": {
               "type": "active"
             },
@@ -1526,7 +1698,7 @@
             "visibility": "NORMAL"
           }
         },
-        "rid": "ri.GridCell",
+        "rid": "ri.FormulaExpression",
         "status": "ACTIVE",
         "titleProperty": "entityId"
       },
@@ -1535,7 +1707,7 @@
     "GridSnapshot": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1544,20 +1716,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "sourceSheet",
+          "apiName": "parentSheet",
           "cardinality": "ONE",
-          "displayName": "sourceSheet",
+          "displayName": "parentSheet",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.WorkbookSheet.sheet-snapshotted-as.GridSnapshot",
-          "objectTypeApiName": "WorkbookSheet",
+          "linkTypeRid": "ri.Sheet.sheet-has-snapshot.GridSnapshot",
+          "objectTypeApiName": "Sheet",
           "status": "ACTIVE"
         },
         {
-          "apiName": "persistingStores",
+          "apiName": "transactions",
           "cardinality": "MANY",
-          "displayName": "persistingStores",
-          "linkTypeRid": "ri.GridSnapshot.snapshot-persisted-in.DurableStore",
-          "objectTypeApiName": "DurableStore",
+          "displayName": "transactions",
+          "linkTypeRid": "ri.GridSnapshot.snapshot-validated-by-transaction.DurableTransaction",
+          "objectTypeApiName": "DurableTransaction",
           "status": "ACTIVE"
         }
       ],
@@ -1565,7 +1737,7 @@
         "aliases": [],
         "apiName": "GridSnapshot",
         "datasources": [],
-        "description": "An immutable point-in-time capture of a workbook grid state for persistence and recovery.",
+        "description": "An immutable point-in-time capture of a sheet's cell grid state.",
         "displayName": "Grid Snapshot",
         "icon": {
           "color": "#2D72D2",
@@ -1575,6 +1747,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.GridSnapshot.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "capturedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1593,6 +1777,30 @@
             },
             "displayName": "CellCount",
             "rid": "ri.GridSnapshot.cellCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "checksumDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ChecksumDigest",
+            "rid": "ri.GridSnapshot.checksumDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "compressionRatio": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "CompressionRatio",
+            "rid": "ri.GridSnapshot.compressionRatio",
             "status": {
               "type": "active"
             },
@@ -1659,36 +1867,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isCorrupt": {
+          "isNearLimit": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsCorrupt",
-            "rid": "ri.GridSnapshot.isCorrupt",
+            "displayName": "IsNearLimit",
+            "rid": "ri.GridSnapshot.isNearLimit",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "snapshotDigest": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SnapshotDigest",
-            "rid": "ri.GridSnapshot.snapshotDigest",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.GridSnapshot.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "storageBackend": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "StorageBackend",
-            "rid": "ri.GridSnapshot.storageBackend",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.GridSnapshot.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1726,10 +1934,10 @@
       },
       "sharedPropertyTypeMapping": {}
     },
-    "LegacyWorkbook": {
+    "Sheet": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1738,222 +1946,37 @@
       },
       "linkTypes": [
         {
-          "apiName": "migratedSheets",
-          "cardinality": "MANY",
-          "displayName": "migratedSheets",
-          "linkTypeRid": "ri.LegacyWorkbook.legacy-migrated-to.WorkbookSheet",
-          "objectTypeApiName": "WorkbookSheet",
+          "apiName": "parentWorkbook",
+          "cardinality": "ONE",
+          "displayName": "parentWorkbook",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.Workbook.workbook-contains-sheet.Sheet",
+          "objectTypeApiName": "Workbook",
           "status": "ACTIVE"
-        }
-      ],
-      "objectType": {
-        "aliases": [],
-        "apiName": "LegacyWorkbook",
-        "datasources": [],
-        "description": "A workbook imported from a legacy format requiring migration and normalization.",
-        "displayName": "Legacy Workbook",
-        "icon": {
-          "color": "#2D72D2",
-          "name": "cube",
-          "type": "blueprint"
         },
-        "pluralDisplayName": "",
-        "primaryKey": "entityId",
-        "properties": {
-          "createdAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "CreatedAt",
-            "rid": "ri.LegacyWorkbook.createdAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "egressPermitted": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "EgressPermitted",
-            "rid": "ri.LegacyWorkbook.egressPermitted",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "entityId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "EntityId",
-            "rid": "ri.LegacyWorkbook.entityId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "executionMode": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ExecutionMode",
-            "rid": "ri.LegacyWorkbook.executionMode",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "governanceStatus": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "GovernanceStatus",
-            "rid": "ri.LegacyWorkbook.governanceStatus",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "hasCorruptPrefix": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "HasCorruptPrefix",
-            "rid": "ri.LegacyWorkbook.hasCorruptPrefix",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "hasUntitledSheets": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "HasUntitledSheets",
-            "rid": "ri.LegacyWorkbook.hasUntitledSheets",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "importedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "ImportedAt",
-            "rid": "ri.LegacyWorkbook.importedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "migrationStatus": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "MigrationStatus",
-            "rid": "ri.LegacyWorkbook.migrationStatus",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "sourceFormat": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "SourceFormat",
-            "rid": "ri.LegacyWorkbook.sourceFormat",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "updatedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "UpdatedAt",
-            "rid": "ri.LegacyWorkbook.updatedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "validationDigest": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ValidationDigest",
-            "rid": "ri.LegacyWorkbook.validationDigest",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          }
-        },
-        "rid": "ri.LegacyWorkbook",
-        "status": "ACTIVE",
-        "titleProperty": "entityId"
-      },
-      "sharedPropertyTypeMapping": {}
-    },
-    "WorkbookSheet": {
-      "implementsInterfaces": [],
-      "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
-          "actionTypes": {},
-          "links": {},
-          "properties": {},
-          "propertiesV2": {}
-        }
-      },
-      "linkTypes": [
         {
-          "apiName": "cells",
+          "apiName": "formulas",
           "cardinality": "MANY",
-          "displayName": "cells",
-          "linkTypeRid": "ri.WorkbookSheet.sheet-contains-cell.GridCell",
-          "objectTypeApiName": "GridCell",
+          "displayName": "formulas",
+          "linkTypeRid": "ri.Sheet.sheet-holds-formula.FormulaExpression",
+          "objectTypeApiName": "FormulaExpression",
           "status": "ACTIVE"
         },
         {
           "apiName": "snapshots",
           "cardinality": "MANY",
           "displayName": "snapshots",
-          "linkTypeRid": "ri.WorkbookSheet.sheet-snapshotted-as.GridSnapshot",
+          "linkTypeRid": "ri.Sheet.sheet-has-snapshot.GridSnapshot",
           "objectTypeApiName": "GridSnapshot",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "sourceLegacy",
-          "cardinality": "ONE",
-          "displayName": "sourceLegacy",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.LegacyWorkbook.legacy-migrated-to.WorkbookSheet",
-          "objectTypeApiName": "LegacyWorkbook",
           "status": "ACTIVE"
         }
       ],
       "objectType": {
         "aliases": [],
-        "apiName": "WorkbookSheet",
+        "apiName": "Sheet",
         "datasources": [],
-        "description": "A single sheet within an Itonami Hyokeisan workbook, containing ordered cell regions.",
-        "displayName": "Workbook Sheet",
+        "description": "A single sheet within a Hyokeisan workbook containing a grid of cells.",
+        "displayName": "Sheet",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1962,12 +1985,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.Sheet.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "columnExtent": {
             "dataType": {
               "type": "integer"
             },
             "displayName": "ColumnExtent",
-            "rid": "ri.WorkbookSheet.columnExtent",
+            "rid": "ri.Sheet.columnExtent",
             "status": {
               "type": "active"
             },
@@ -1979,7 +2014,7 @@
               "type": "timestamp"
             },
             "displayName": "CreatedAt",
-            "rid": "ri.WorkbookSheet.createdAt",
+            "rid": "ri.Sheet.createdAt",
             "status": {
               "type": "active"
             },
@@ -1991,7 +2026,7 @@
               "type": "boolean"
             },
             "displayName": "EgressPermitted",
-            "rid": "ri.WorkbookSheet.egressPermitted",
+            "rid": "ri.Sheet.egressPermitted",
             "status": {
               "type": "active"
             },
@@ -2003,7 +2038,7 @@
               "type": "string"
             },
             "displayName": "EntityId",
-            "rid": "ri.WorkbookSheet.entityId",
+            "rid": "ri.Sheet.entityId",
             "status": {
               "type": "active"
             },
@@ -2015,7 +2050,19 @@
               "type": "string"
             },
             "displayName": "ExecutionMode",
-            "rid": "ri.WorkbookSheet.executionMode",
+            "rid": "ri.Sheet.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "formulaCellCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "FormulaCellCount",
+            "rid": "ri.Sheet.formulaCellCount",
             "status": {
               "type": "active"
             },
@@ -2027,31 +2074,43 @@
               "type": "string"
             },
             "displayName": "GovernanceStatus",
-            "rid": "ri.WorkbookSheet.governanceStatus",
+            "rid": "ri.Sheet.governanceStatus",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isDefault": {
+          "isDirty": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsDefault",
-            "rid": "ri.WorkbookSheet.isDefault",
+            "displayName": "IsDirty",
+            "rid": "ri.Sheet.isDirty",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastModified": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "LastModified",
-            "rid": "ri.WorkbookSheet.lastModified",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.Sheet.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.Sheet.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2063,7 +2122,7 @@
               "type": "integer"
             },
             "displayName": "RowExtent",
-            "rid": "ri.WorkbookSheet.rowExtent",
+            "rid": "ri.Sheet.rowExtent",
             "status": {
               "type": "active"
             },
@@ -2075,7 +2134,7 @@
               "type": "string"
             },
             "displayName": "SheetName",
-            "rid": "ri.WorkbookSheet.sheetName",
+            "rid": "ri.Sheet.sheetName",
             "status": {
               "type": "active"
             },
@@ -2087,7 +2146,7 @@
               "type": "timestamp"
             },
             "displayName": "UpdatedAt",
-            "rid": "ri.WorkbookSheet.updatedAt",
+            "rid": "ri.Sheet.updatedAt",
             "status": {
               "type": "active"
             },
@@ -2099,7 +2158,7 @@
               "type": "string"
             },
             "displayName": "ValidationDigest",
-            "rid": "ri.WorkbookSheet.validationDigest",
+            "rid": "ri.Sheet.validationDigest",
             "status": {
               "type": "active"
             },
@@ -2107,59 +2166,420 @@
             "visibility": "NORMAL"
           }
         },
-        "rid": "ri.WorkbookSheet",
+        "rid": "ri.Sheet",
         "status": "ACTIVE",
         "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "Workbook": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {
+        "gov.DomainGovernedArtifact": {
+          "actionTypes": {},
+          "links": {},
+          "properties": {},
+          "propertiesV2": {}
+        }
+      },
+      "linkTypes": [
+        {
+          "apiName": "sheets",
+          "cardinality": "MANY",
+          "displayName": "sheets",
+          "linkTypeRid": "ri.Workbook.workbook-contains-sheet.Sheet",
+          "objectTypeApiName": "Sheet",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.hyokeisan-workbook-to-repository-anchor.Workbook",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.hyokeisan-workbook-to-canonical-parent.Workbook",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "Workbook",
+        "datasources": [],
+        "description": "A Hyokeisan spreadsheet workbook containing sheets, formulas, and cell data.",
+        "displayName": "Workbook",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "entityId",
+        "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.Workbook.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.Workbook.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "egressPermitted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "EgressPermitted",
+            "rid": "ri.Workbook.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.Workbook.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "executionMode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ExecutionMode",
+            "rid": "ri.Workbook.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "governanceStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GovernanceStatus",
+            "rid": "ri.Workbook.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "isCorrupted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsCorrupted",
+            "rid": "ri.Workbook.isCorrupted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "lastModified": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "LastModified",
+            "rid": "ri.Workbook.lastModified",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.Workbook.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.Workbook.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sheetCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "SheetCount",
+            "rid": "ri.Workbook.sheetCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "storageBytes": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "StorageBytes",
+            "rid": "ri.Workbook.storageBytes",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "title": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Title",
+            "rid": "ri.Workbook.title",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "updatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "UpdatedAt",
+            "rid": "ri.Workbook.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "validationDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ValidationDigest",
+            "rid": "ri.Workbook.validationDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.Workbook",
+        "status": "ACTIVE",
+        "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "hyokeisanWorkbookGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "hyokeisanWorkbookGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.hyokeisan-workbook-to-repository-anchor.Workbook",
+          "objectTypeApiName": "Workbook",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "hyokeisanWorkbookDomainItems",
+          "cardinality": "MANY",
+          "displayName": "hyokeisanWorkbookDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.hyokeisan-workbook-to-canonical-parent.Workbook",
+          "objectTypeApiName": "Workbook",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
       },
       "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiHyokeisan",
-    "description": "Ontology for the Itonami spreadsheet dapp covering workbook cells, formula evaluation, grid snapshots, and durable storage state.",
+    "description": "Governed ontology for the Itonami spreadsheet dapp covering workbook lifecycle, formula evaluation, grid state, durable transactions, and evidence artifacts.",
     "displayName": "Itonami Hyokeisan Workbook Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-hyokeisan-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

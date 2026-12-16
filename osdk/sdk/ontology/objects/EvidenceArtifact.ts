@@ -1,9 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { GridCell } from './GridCell.js';
-import type { GridSnapshot } from './GridSnapshot.js';
-import type { LegacyWorkbook } from './LegacyWorkbook.js';
+import type { DurableTransaction } from './DurableTransaction.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,34 +15,35 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace WorkbookSheet {
+export namespace EvidenceArtifact {
   export type PropertyKeys =
-    | 'columnExtent'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
+    | 'evidenceType'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isDefault'
-    | 'lastModified'
-    | 'rowExtent'
-    | 'sheetName'
+    | 'isReproducible'
+    | 'ontologyVerificationState'
+    | 'passRate'
+    | 'recordedAt'
+    | 'repositoryAnchorId'
+    | 'scenarioName'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly cells: GridCell.ObjectSet;
-    readonly snapshots: GridSnapshot.ObjectSet;
-    readonly sourceLegacy: $SingleLinkAccessor<LegacyWorkbook>;
+    readonly producingTransaction: $SingleLinkAccessor<DurableTransaction>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ColumnExtent'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly columnExtent: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -66,6 +65,12 @@ export namespace WorkbookSheet {
     /**
      *   property status: active
      *
+     *   display name: 'EvidenceType'
+     */
+    readonly evidenceType: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -78,27 +83,39 @@ export namespace WorkbookSheet {
     /**
      *   property status: active
      *
-     *   display name: 'IsDefault'
+     *   display name: 'IsReproducible'
      */
-    readonly isDefault: $PropType['boolean'] | undefined;
+    readonly isReproducible: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastModified'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastModified: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RowExtent'
+     *   display name: 'PassRate'
      */
-    readonly rowExtent: $PropType['integer'] | undefined;
+    readonly passRate: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SheetName'
+     *   display name: 'RecordedAt'
      */
-    readonly sheetName: $PropType['string'] | undefined;
+    readonly recordedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ScenarioName'
+     */
+    readonly scenarioName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -114,35 +131,35 @@ export namespace WorkbookSheet {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<WorkbookSheet, WorkbookSheet.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<EvidenceArtifact, EvidenceArtifact.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof WorkbookSheet.Props = keyof WorkbookSheet.Props,
-  > = $Osdk.Instance<WorkbookSheet, OPTIONS, K>;
+    K extends keyof EvidenceArtifact.Props = keyof EvidenceArtifact.Props,
+  > = $Osdk.Instance<EvidenceArtifact, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof WorkbookSheet.Props = keyof WorkbookSheet.Props,
+    K extends keyof EvidenceArtifact.Props = keyof EvidenceArtifact.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface WorkbookSheet extends $ObjectTypeDefinition {
+export interface EvidenceArtifact extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'WorkbookSheet';
+  apiName: 'EvidenceArtifact';
   primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: WorkbookSheet.ObjectSet;
-    props: WorkbookSheet.Props;
-    linksType: WorkbookSheet.Links;
-    strictProps: WorkbookSheet.StrictProps;
+    objectSet: EvidenceArtifact.ObjectSet;
+    props: EvidenceArtifact.Props;
+    linksType: EvidenceArtifact.Links;
+    strictProps: EvidenceArtifact.StrictProps;
     requiredProps: 'entityId';
-    apiName: 'WorkbookSheet';
-    description: 'A single sheet within an Itonami Hyokeisan workbook, containing ordered cell regions.';
-    displayName: 'Workbook Sheet';
+    apiName: 'EvidenceArtifact';
+    description: 'A test or audit evidence record documenting a specific Hyokeisan behavior or recovery scenario.';
+    displayName: 'Evidence Artifact';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -150,15 +167,13 @@ export interface WorkbookSheet extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      cells: $ObjectMetadata.Link<GridCell, true>;
-      snapshots: $ObjectMetadata.Link<GridSnapshot, true>;
-      sourceLegacy: $ObjectMetadata.Link<LegacyWorkbook, false>;
+      producingTransaction: $ObjectMetadata.Link<DurableTransaction, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -167,9 +182,9 @@ export interface WorkbookSheet extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ColumnExtent'
+       *   display name: 'CanonicalTargetId'
        */
-      columnExtent: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,6 +206,12 @@ export interface WorkbookSheet extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EvidenceType'
+       */
+      evidenceType: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -203,27 +224,39 @@ export interface WorkbookSheet extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsDefault'
+       *   display name: 'IsReproducible'
        */
-      isDefault: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isReproducible: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastModified'
+       *   display name: 'OntologyVerificationState'
        */
-      lastModified: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RowExtent'
+       *   display name: 'PassRate'
        */
-      rowExtent: $PropertyDef<'integer', 'nullable', 'single'>;
+      passRate: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SheetName'
+       *   display name: 'RecordedAt'
        */
-      sheetName: $PropertyDef<'string', 'nullable', 'single'>;
+      recordedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ScenarioName'
+       */
+      scenarioName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -237,7 +270,7 @@ export interface WorkbookSheet extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.WorkbookSheet';
+    rid: 'ri.EvidenceArtifact';
     status: 'ACTIVE';
     titleProperty: 'entityId';
     type: 'object';
@@ -245,13 +278,13 @@ export interface WorkbookSheet extends $ObjectTypeDefinition {
   };
 }
 
-export const WorkbookSheet = {
+export const EvidenceArtifact = {
   type: 'object',
-  apiName: 'WorkbookSheet',
+  apiName: 'EvidenceArtifact',
   osdkMetadata: $osdkMetadata,
   primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.WorkbookSheet',
+    rid: 'ri.EvidenceArtifact',
   },
-} satisfies WorkbookSheet & { internalDoNotUseMetadata: { rid: string } } as WorkbookSheet;
+} satisfies EvidenceArtifact & { internalDoNotUseMetadata: { rid: string } } as EvidenceArtifact;

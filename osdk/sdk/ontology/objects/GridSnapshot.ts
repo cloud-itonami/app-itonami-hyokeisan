@@ -1,8 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { WorkbookSheet } from './WorkbookSheet.js';
-import type { DurableStore } from './DurableStore.js';
+import type { Sheet } from './Sheet.js';
+import type { DurableTransaction } from './DurableTransaction.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +18,34 @@ import type {
 
 export namespace GridSnapshot {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'capturedAt'
     | 'cellCount'
+    | 'checksumDigest'
+    | 'compressionRatio'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isCorrupt'
-    | 'snapshotDigest'
-    | 'storageBackend'
+    | 'isNearLimit'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly persistingStores: DurableStore.ObjectSet;
-    readonly sourceSheet: $SingleLinkAccessor<WorkbookSheet>;
+    readonly parentSheet: $SingleLinkAccessor<Sheet>;
+    readonly transactions: DurableTransaction.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -49,6 +58,18 @@ export namespace GridSnapshot {
      *   display name: 'CellCount'
      */
     readonly cellCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ChecksumDigest'
+     */
+    readonly checksumDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompressionRatio'
+     */
+    readonly compressionRatio: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -82,21 +103,21 @@ export namespace GridSnapshot {
     /**
      *   property status: active
      *
-     *   display name: 'IsCorrupt'
+     *   display name: 'IsNearLimit'
      */
-    readonly isCorrupt: $PropType['boolean'] | undefined;
+    readonly isNearLimit: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SnapshotDigest'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly snapshotDigest: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StorageBackend'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly storageBackend: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +160,7 @@ export interface GridSnapshot extends $ObjectTypeDefinition {
     strictProps: GridSnapshot.StrictProps;
     requiredProps: 'entityId';
     apiName: 'GridSnapshot';
-    description: 'An immutable point-in-time capture of a workbook grid state for persistence and recovery.';
+    description: "An immutable point-in-time capture of a sheet's cell grid state.";
     displayName: 'Grid Snapshot';
     icon: {
       type: 'blueprint';
@@ -148,19 +169,25 @@ export interface GridSnapshot extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      persistingStores: $ObjectMetadata.Link<DurableStore, true>;
-      sourceSheet: $ObjectMetadata.Link<WorkbookSheet, false>;
+      parentSheet: $ObjectMetadata.Link<Sheet, false>;
+      transactions: $ObjectMetadata.Link<DurableTransaction, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,6 +200,18 @@ export interface GridSnapshot extends $ObjectTypeDefinition {
        *   display name: 'CellCount'
        */
       cellCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ChecksumDigest'
+       */
+      checksumDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompressionRatio'
+       */
+      compressionRatio: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,21 +245,21 @@ export interface GridSnapshot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsCorrupt'
+       *   display name: 'IsNearLimit'
        */
-      isCorrupt: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isNearLimit: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SnapshotDigest'
+       *   display name: 'OntologyVerificationState'
        */
-      snapshotDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StorageBackend'
+       *   display name: 'RepositoryAnchorId'
        */
-      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -8,9 +8,15 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace migrateLegacyWorkbook {
+export namespace recordEvidenceArtifact {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -29,6 +35,12 @@ export namespace migrateLegacyWorkbook {
       nullable: false;
       type: 'string';
     };
+    evidenceType: {
+      displayName: 'EvidenceType';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -41,32 +53,38 @@ export namespace migrateLegacyWorkbook {
       nullable: false;
       type: 'string';
     };
-    hasCorruptPrefix: {
-      displayName: 'HasCorruptPrefix';
-      multiplicity: false;
-      nullable: false;
-      type: 'boolean';
-    };
-    hasUntitledSheets: {
-      displayName: 'HasUntitledSheets';
-      multiplicity: false;
-      nullable: false;
-      type: 'boolean';
-    };
-    importedAt: {
-      displayName: 'ImportedAt';
+    isReproducible: {
+      displayName: 'IsReproducible';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'boolean';
     };
-    migrationStatus: {
-      displayName: 'MigrationStatus';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    sourceFormat: {
-      displayName: 'SourceFormat';
+    passRate: {
+      displayName: 'PassRate';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
+    };
+    recordedAt: {
+      displayName: 'RecordedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    scenarioName: {
+      displayName: 'ScenarioName';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,28 +104,34 @@ export namespace migrateLegacyWorkbook {
   };
 
   /**
-   * Run the migration pipeline to normalize a legacy workbook into current format.
+   * Registers a test or audit evidence record linked to a durable transaction outcome.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
+    readonly evidenceType: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly hasCorruptPrefix: ActionParam.PrimitiveType<'boolean'>;
+    readonly isReproducible?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly hasUntitledSheets: ActionParam.PrimitiveType<'boolean'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly importedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly passRate: ActionParam.PrimitiveType<'double'>;
 
-    readonly migrationStatus?: ActionParam.PrimitiveType<'string'> | null;
+    readonly recordedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly sourceFormat: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly scenarioName: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,68 +141,71 @@ export namespace migrateLegacyWorkbook {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Run the migration pipeline to normalize a legacy workbook into current format.
+     * Registers a test or audit evidence record linked to a durable transaction outcome.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: migrateLegacyWorkbook.Params,
+      args: recordEvidenceArtifact.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<migrateLegacyWorkbook.Params>,
+      args: ReadonlyArray<recordEvidenceArtifact.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Run the migration pipeline to normalize a legacy workbook into current format.
+ * Registers a test or audit evidence record linked to a durable transaction outcome.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"string">} evidenceType
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} hasCorruptPrefix
- * @param {ActionParam.PrimitiveType<"boolean">} hasUntitledSheets
- * @param {ActionParam.PrimitiveType<"timestamp">} [importedAt]
- * @param {ActionParam.PrimitiveType<"string">} [migrationStatus]
- * @param {ActionParam.PrimitiveType<"string">} sourceFormat
+ * @param {ActionParam.PrimitiveType<"boolean">} [isReproducible]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"double">} passRate
+ * @param {ActionParam.PrimitiveType<"timestamp">} [recordedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} scenarioName
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface migrateLegacyWorkbook extends ActionDefinition<migrateLegacyWorkbook.Signatures> {
+export interface recordEvidenceArtifact extends ActionDefinition<recordEvidenceArtifact.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'migrateLegacyWorkbook';
-    description: 'Run the migration pipeline to normalize a legacy workbook into current format.';
-    displayName: 'Migrate Legacy Workbook';
+    apiName: 'recordEvidenceArtifact';
+    description: 'Registers a test or audit evidence record linked to a durable transaction outcome.';
+    displayName: 'Record Evidence Artifact';
     modifiedEntities: {
-      LegacyWorkbook: {
+      EvidenceArtifact: {
         created: true;
         modified: false;
       };
     };
-    parameters: migrateLegacyWorkbook.ParamsDefinition;
-    rid: 'ri.action.migrate-legacy-workbook';
+    parameters: recordEvidenceArtifact.ParamsDefinition;
+    rid: 'ri.action.record-evidence-artifact';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'migrate-legacy-workbook';
+    unsanitizedApiName: 'record-evidence-artifact';
 
-    signatures: migrateLegacyWorkbook.Signatures;
+    signatures: recordEvidenceArtifact.Signatures;
   };
-  apiName: 'migrateLegacyWorkbook';
+  apiName: 'recordEvidenceArtifact';
   type: 'action';
-  unsanitizedApiName: 'migrate-legacy-workbook';
+  unsanitizedApiName: 'record-evidence-artifact';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const migrateLegacyWorkbook: migrateLegacyWorkbook = {
-  apiName: 'migrateLegacyWorkbook',
+export const recordEvidenceArtifact: recordEvidenceArtifact = {
+  apiName: 'recordEvidenceArtifact',
   type: 'action',
-  unsanitizedApiName: 'migrate-legacy-workbook',
+  unsanitizedApiName: 'record-evidence-artifact',
   osdkMetadata: $osdkMetadata,
 };

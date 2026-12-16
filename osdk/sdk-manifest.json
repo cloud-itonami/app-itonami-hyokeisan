@@ -1,10 +1,10 @@
 {
   "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-hyokeisan-v1",
   "ontologyApiName": "cloudItonamiAppItonamiHyokeisan",
-  "ontologySha256": "5b97c109d6d14e55a3a72e8e2ab2447521ce1997487b57705d4d1dbe6f97a9bc",
-  "ontologyMetadataSha256": "852cd9b725264dea7fcebe1e7df823b883381723dd7efbc4f3404f6a96aa6d76",
-  "sdkTreeSha256": "3f1724e573fecf0697378f2827031069c0b0222ab22574ad41bd205afce841f4",
-  "fileCount": 19,
+  "ontologySha256": "3f542f7d5d2b12d81d470126c47b271153649eca5960d4a16c85d0310a6e55b0",
+  "ontologyMetadataSha256": "92f9473ba31a54e0266a4913ed423a337872fc7e85d71bfe7a7c63a408c1cdb6",
+  "sdkTreeSha256": "b368fc289172d8b14924630b5fc6ac86af352106d615addb5de861153126dc60",
+  "fileCount": 21,
   "files": [
     {
       "path": "sdk/OntologyMetadata.ts",
@@ -12,31 +12,31 @@
     },
     {
       "path": "sdk/index.ts",
-      "sha256": "2b86624f9da1b44fb5a88496ce365e7925b827c22b0eee37304e158a546e5bc0"
+      "sha256": "bf671eba928d1bb751dfbbb5de556646086e5fe8577878915e963c18bf090f23"
     },
     {
       "path": "sdk/ontology/actions.ts",
-      "sha256": "ba0ebac1b1e1fa3ae15ac71890fb5ca8250b85c822f4282e5839e39363fae6fb"
+      "sha256": "ed04fc2edb5848b13891f8b2c76786494d34711a8d9d23fd4ded0f2b238de2f8"
     },
     {
       "path": "sdk/ontology/actions/captureGridSnapshot.ts",
-      "sha256": "3904974d7a9b94e6870d41b6b5c08a37750159c94891a0e7a68839f2c8acb213"
+      "sha256": "e2b63236f851d299df20731cd7a1fd57d634ee3b901dc1ba3ffb7d063ec48b7f"
     },
     {
       "path": "sdk/ontology/actions/commitDurableTransaction.ts",
-      "sha256": "63abf736855797388469d1099c7e5bee685e944ac300f05cd79648829c4203d5"
+      "sha256": "9c5df0d638cef887cbd640bf8d29378d24a8d4db95561dc34d8c73f2cb199e04"
     },
     {
-      "path": "sdk/ontology/actions/evaluateCellFormula.ts",
-      "sha256": "5d34e3f88f277cc478a04b9d9c5335f765e069ee274d44a8ad8995f1bcc661c4"
+      "path": "sdk/ontology/actions/recordEvidenceArtifact.ts",
+      "sha256": "d1924efe2cebc05a52e0f0a9d6235b84bc7341af99c575c9f6972be3a4c0413b"
     },
     {
-      "path": "sdk/ontology/actions/migrateLegacyWorkbook.ts",
-      "sha256": "eecad8d5167b805e94461f72ec02235bafb9ea3e940b6cb59bb63dfb343ab118"
+      "path": "sdk/ontology/actions/recoverCorruptedWorkbook.ts",
+      "sha256": "ae7019c87fca8a7b0308bce2614cc614fc54c1d5dad9820812a0313193d42a49"
     },
     {
-      "path": "sdk/ontology/actions/validateSnapshotIntegrity.ts",
-      "sha256": "5801e2751f1165fad74831b058582c3e294c5194748341551a3bc493fbe7743b"
+      "path": "sdk/ontology/actions/validateFormulaExpression.ts",
+      "sha256": "a043e3be8698855a4e87a4afd72a53205ef2f2482302669b72a2f6c857b0cf15"
     },
     {
       "path": "sdk/ontology/agents.ts",
@@ -48,35 +48,43 @@
     },
     {
       "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
-      "sha256": "2729d6091526b44cb4d582e9702682ce659597e8721cc9ed5dfda7c7845b4487"
+      "sha256": "ac53fde8353c9801d02af7d3d3bfeb11ad11ae20d715e847a3bde7fb8a24ea8b"
     },
     {
       "path": "sdk/ontology/objects.ts",
-      "sha256": "6476d5798774b0434b1b0a4aa027635329fa4631ce62f7981489258a4b90a36a"
+      "sha256": "08503b551e8f897476aaeb22064d922d6d40493341df358a92d98a1b4c24a97d"
     },
     {
-      "path": "sdk/ontology/objects/DurableStore.ts",
-      "sha256": "8926d3a27d39b6e8b04aaaef1ba846af7a163779f51de838967658a708749004"
+      "path": "sdk/ontology/objects/DurableTransaction.ts",
+      "sha256": "3fcf2a2989284f3009c4a6fdec5176e54d2c4be56d3c70c9c8543e1d18fbf6c9"
     },
     {
-      "path": "sdk/ontology/objects/FormulaEngine.ts",
-      "sha256": "0b6a8d00f9db6599d8a62d8d0d5aa4bf9a09b9a1b255cfdc10a3e1fd663bf1c7"
+      "path": "sdk/ontology/objects/EvidenceArtifact.ts",
+      "sha256": "0dbb6e14d966adcf0da685162d285c7e45373cda1df3d1cbe4114fe521da7abe"
     },
     {
-      "path": "sdk/ontology/objects/GridCell.ts",
-      "sha256": "76e9c5d0b282b67fb2dbe9808a07f32bc64f1fb962501d7c38fd4ebd2c7be6c4"
+      "path": "sdk/ontology/objects/FormulaExpression.ts",
+      "sha256": "f471709f2a5ff7d0e96a2f2b74635cf4ea1c1b326cf5ad3de2675aca7a52fb42"
     },
     {
       "path": "sdk/ontology/objects/GridSnapshot.ts",
-      "sha256": "41930fb6ca19fe95472c94514ae6773a3580b726cd9ac347835ad474266d0b45"
+      "sha256": "65d8d12ca02d9e30b413ae1118921137d84234f252cce6bb1e2a1aac1002a9c1"
     },
     {
-      "path": "sdk/ontology/objects/LegacyWorkbook.ts",
-      "sha256": "9b9538c536955567f5eb63eaec08c66e057593d27d062c4c1b5f201319fe49fd"
+      "path": "sdk/ontology/objects/RepositoryAnchor.ts",
+      "sha256": "0daf436baa272f33f1c6114de8545eed4e1b424ede1e0dac385583c9d019d3ca"
     },
     {
-      "path": "sdk/ontology/objects/WorkbookSheet.ts",
-      "sha256": "9abc8bdcd298f33e7390f789bfd8d9d1c09eb5f868ea9c44e92ab7751fa1f382"
+      "path": "sdk/ontology/objects/SekaiShushuDomain.ts",
+      "sha256": "6489e29491be7b20d36d02be7c2d6e3f1220fe12519a35ac76e0679cbd1d68a0"
+    },
+    {
+      "path": "sdk/ontology/objects/Sheet.ts",
+      "sha256": "2996e30ec4b96a8da514084663a4db19e4e3eb2ce56f911a2c9d18ec0bc06086"
+    },
+    {
+      "path": "sdk/ontology/objects/Workbook.ts",
+      "sha256": "ddc04c36e49dd02fa8b7d9ffcf4b2d3d8e806ff64eb6593240faf9635fbc8b46"
     },
     {
       "path": "sdk/ontology/queries.ts",

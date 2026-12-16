@@ -1,8 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { WorkbookSheet } from './WorkbookSheet.js';
-import type { FormulaEngine } from './FormulaEngine.js';
+import type { GridSnapshot } from './GridSnapshot.js';
+import type { EvidenceArtifact } from './EvidenceArtifact.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -16,40 +16,46 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace GridCell {
+export namespace DurableTransaction {
   export type PropertyKeys =
-    | 'cellAddress'
-    | 'computedValue'
+    | 'canonicalTargetId'
+    | 'commitSequence'
+    | 'committedAt'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'formulaText'
     | 'governanceStatus'
-    | 'isMultiline'
-    | 'isScalarInput'
-    | 'rawValue'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'statusLabel'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly evaluatingEngines: FormulaEngine.ObjectSet;
-    readonly parentSheet: $SingleLinkAccessor<WorkbookSheet>;
+    readonly evidenceRecords: EvidenceArtifact.ObjectSet;
+    readonly validatedSnapshot: $SingleLinkAccessor<GridSnapshot>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CellAddress'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly cellAddress: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ComputedValue'
+     *   display name: 'CommitSequence'
      */
-    readonly computedValue: $PropType['double'] | undefined;
+    readonly commitSequence: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CommittedAt'
+     */
+    readonly committedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -77,33 +83,27 @@ export namespace GridCell {
     /**
      *   property status: active
      *
-     *   display name: 'FormulaText'
-     */
-    readonly formulaText: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsMultiline'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isMultiline: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsScalarInput'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly isScalarInput: $PropType['boolean'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RawValue'
+     *   display name: 'StatusLabel'
      */
-    readonly rawValue: $PropType['string'] | undefined;
+    readonly statusLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -119,35 +119,35 @@ export namespace GridCell {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<GridCell, GridCell.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<DurableTransaction, DurableTransaction.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof GridCell.Props = keyof GridCell.Props,
-  > = $Osdk.Instance<GridCell, OPTIONS, K>;
+    K extends keyof DurableTransaction.Props = keyof DurableTransaction.Props,
+  > = $Osdk.Instance<DurableTransaction, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof GridCell.Props = keyof GridCell.Props,
+    K extends keyof DurableTransaction.Props = keyof DurableTransaction.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface GridCell extends $ObjectTypeDefinition {
+export interface DurableTransaction extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'GridCell';
+  apiName: 'DurableTransaction';
   primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: GridCell.ObjectSet;
-    props: GridCell.Props;
-    linksType: GridCell.Links;
-    strictProps: GridCell.StrictProps;
+    objectSet: DurableTransaction.ObjectSet;
+    props: DurableTransaction.Props;
+    linksType: DurableTransaction.Links;
+    strictProps: DurableTransaction.StrictProps;
     requiredProps: 'entityId';
-    apiName: 'GridCell';
-    description: 'An individual cell within a workbook sheet holding a value, formula, or metadata.';
-    displayName: 'Grid Cell';
+    apiName: 'DurableTransaction';
+    description: 'A transactional commit record for workbook state changes with integrity guarantees.';
+    displayName: 'Durable Transaction';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -155,14 +155,14 @@ export interface GridCell extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      evaluatingEngines: $ObjectMetadata.Link<FormulaEngine, true>;
-      parentSheet: $ObjectMetadata.Link<WorkbookSheet, false>;
+      evidenceRecords: $ObjectMetadata.Link<EvidenceArtifact, true>;
+      validatedSnapshot: $ObjectMetadata.Link<GridSnapshot, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -171,15 +171,21 @@ export interface GridCell extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CellAddress'
+       *   display name: 'CanonicalTargetId'
        */
-      cellAddress: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ComputedValue'
+       *   display name: 'CommitSequence'
        */
-      computedValue: $PropertyDef<'double', 'nullable', 'single'>;
+      commitSequence: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CommittedAt'
+       */
+      committedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -207,33 +213,27 @@ export interface GridCell extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FormulaText'
-       */
-      formulaText: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsMultiline'
+       *   display name: 'OntologyVerificationState'
        */
-      isMultiline: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsScalarInput'
+       *   display name: 'RepositoryAnchorId'
        */
-      isScalarInput: $PropertyDef<'boolean', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RawValue'
+       *   display name: 'StatusLabel'
        */
-      rawValue: $PropertyDef<'string', 'nullable', 'single'>;
+      statusLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -247,7 +247,7 @@ export interface GridCell extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.GridCell';
+    rid: 'ri.DurableTransaction';
     status: 'ACTIVE';
     titleProperty: 'entityId';
     type: 'object';
@@ -255,13 +255,13 @@ export interface GridCell extends $ObjectTypeDefinition {
   };
 }
 
-export const GridCell = {
+export const DurableTransaction = {
   type: 'object',
-  apiName: 'GridCell',
+  apiName: 'DurableTransaction',
   osdkMetadata: $osdkMetadata,
   primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.GridCell',
+    rid: 'ri.DurableTransaction',
   },
-} satisfies GridCell & { internalDoNotUseMetadata: { rid: string } } as GridCell;
+} satisfies DurableTransaction & { internalDoNotUseMetadata: { rid: string } } as DurableTransaction;

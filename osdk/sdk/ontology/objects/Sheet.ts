@@ -1,7 +1,9 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { WorkbookSheet } from './WorkbookSheet.js';
+import type { Workbook } from './Workbook.js';
+import type { FormulaExpression } from './FormulaExpression.js';
+import type { GridSnapshot } from './GridSnapshot.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,26 +17,43 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace LegacyWorkbook {
+export namespace Sheet {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'columnExtent'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'formulaCellCount'
     | 'governanceStatus'
-    | 'hasCorruptPrefix'
-    | 'hasUntitledSheets'
-    | 'importedAt'
-    | 'migrationStatus'
-    | 'sourceFormat'
+    | 'isDirty'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'rowExtent'
+    | 'sheetName'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly migratedSheets: WorkbookSheet.ObjectSet;
+    readonly formulas: FormulaExpression.ObjectSet;
+    readonly parentWorkbook: $SingleLinkAccessor<Workbook>;
+    readonly snapshots: GridSnapshot.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ColumnExtent'
+     */
+    readonly columnExtent: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -62,39 +81,45 @@ export namespace LegacyWorkbook {
     /**
      *   property status: active
      *
+     *   display name: 'FormulaCellCount'
+     */
+    readonly formulaCellCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'HasCorruptPrefix'
+     *   display name: 'IsDirty'
      */
-    readonly hasCorruptPrefix: $PropType['boolean'] | undefined;
+    readonly isDirty: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'HasUntitledSheets'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly hasUntitledSheets: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ImportedAt'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly importedAt: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MigrationStatus'
+     *   display name: 'RowExtent'
      */
-    readonly migrationStatus: $PropType['string'] | undefined;
+    readonly rowExtent: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceFormat'
+     *   display name: 'SheetName'
      */
-    readonly sourceFormat: $PropType['string'] | undefined;
+    readonly sheetName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -110,35 +135,35 @@ export namespace LegacyWorkbook {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<LegacyWorkbook, LegacyWorkbook.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Sheet, Sheet.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof LegacyWorkbook.Props = keyof LegacyWorkbook.Props,
-  > = $Osdk.Instance<LegacyWorkbook, OPTIONS, K>;
+    K extends keyof Sheet.Props = keyof Sheet.Props,
+  > = $Osdk.Instance<Sheet, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof LegacyWorkbook.Props = keyof LegacyWorkbook.Props,
+    K extends keyof Sheet.Props = keyof Sheet.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface LegacyWorkbook extends $ObjectTypeDefinition {
+export interface Sheet extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'LegacyWorkbook';
+  apiName: 'Sheet';
   primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: LegacyWorkbook.ObjectSet;
-    props: LegacyWorkbook.Props;
-    linksType: LegacyWorkbook.Links;
-    strictProps: LegacyWorkbook.StrictProps;
+    objectSet: Sheet.ObjectSet;
+    props: Sheet.Props;
+    linksType: Sheet.Links;
+    strictProps: Sheet.StrictProps;
     requiredProps: 'entityId';
-    apiName: 'LegacyWorkbook';
-    description: 'A workbook imported from a legacy format requiring migration and normalization.';
-    displayName: 'Legacy Workbook';
+    apiName: 'Sheet';
+    description: 'A single sheet within a Hyokeisan workbook containing a grid of cells.';
+    displayName: 'Sheet';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,18 +171,32 @@ export interface LegacyWorkbook extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      migratedSheets: $ObjectMetadata.Link<WorkbookSheet, true>;
+      formulas: $ObjectMetadata.Link<FormulaExpression, true>;
+      parentWorkbook: $ObjectMetadata.Link<Workbook, false>;
+      snapshots: $ObjectMetadata.Link<GridSnapshot, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ColumnExtent'
+       */
+      columnExtent: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,39 +224,45 @@ export interface LegacyWorkbook extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'FormulaCellCount'
+       */
+      formulaCellCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'HasCorruptPrefix'
+       *   display name: 'IsDirty'
        */
-      hasCorruptPrefix: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isDirty: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'HasUntitledSheets'
+       *   display name: 'OntologyVerificationState'
        */
-      hasUntitledSheets: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ImportedAt'
+       *   display name: 'RepositoryAnchorId'
        */
-      importedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MigrationStatus'
+       *   display name: 'RowExtent'
        */
-      migrationStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      rowExtent: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceFormat'
+       *   display name: 'SheetName'
        */
-      sourceFormat: $PropertyDef<'string', 'nullable', 'single'>;
+      sheetName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -231,7 +276,7 @@ export interface LegacyWorkbook extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.LegacyWorkbook';
+    rid: 'ri.Sheet';
     status: 'ACTIVE';
     titleProperty: 'entityId';
     type: 'object';
@@ -239,13 +284,13 @@ export interface LegacyWorkbook extends $ObjectTypeDefinition {
   };
 }
 
-export const LegacyWorkbook = {
+export const Sheet = {
   type: 'object',
-  apiName: 'LegacyWorkbook',
+  apiName: 'Sheet',
   osdkMetadata: $osdkMetadata,
   primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.LegacyWorkbook',
+    rid: 'ri.Sheet',
   },
-} satisfies LegacyWorkbook & { internalDoNotUseMetadata: { rid: string } } as LegacyWorkbook;
+} satisfies Sheet & { internalDoNotUseMetadata: { rid: string } } as Sheet;
