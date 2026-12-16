@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { GridSnapshot } from './GridSnapshot.js';
+import type { Sheet } from './Sheet.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,38 +15,41 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace DurableStore {
+export namespace FormulaExpression {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'draftPolicy'
     | 'egressPermitted'
     | 'entityId'
+    | 'evaluationDepth'
     | 'executionMode'
     | 'governanceStatus'
-    | 'hasInflightTransaction'
-    | 'hasPendingUnload'
-    | 'lastSyncedAt'
-    | 'storeName'
+    | 'isCircular'
+    | 'normalizedExpression'
+    | 'ontologyVerificationState'
+    | 'rawExpression'
+    | 'repositoryAnchorId'
+    | 'resultType'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly persistedSnapshot: $SingleLinkAccessor<GridSnapshot>;
+    readonly parentSheet: $SingleLinkAccessor<Sheet>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DraftPolicy'
+     *   display name: 'CreatedAt'
      */
-    readonly draftPolicy: $PropType['string'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -62,6 +65,12 @@ export namespace DurableStore {
     /**
      *   property status: active
      *
+     *   display name: 'EvaluationDepth'
+     */
+    readonly evaluationDepth: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -74,27 +83,39 @@ export namespace DurableStore {
     /**
      *   property status: active
      *
-     *   display name: 'HasInflightTransaction'
+     *   display name: 'IsCircular'
      */
-    readonly hasInflightTransaction: $PropType['boolean'] | undefined;
+    readonly isCircular: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'HasPendingUnload'
+     *   display name: 'NormalizedExpression'
      */
-    readonly hasPendingUnload: $PropType['boolean'] | undefined;
+    readonly normalizedExpression: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastSyncedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastSyncedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StoreName'
+     *   display name: 'RawExpression'
      */
-    readonly storeName: $PropType['string'] | undefined;
+    readonly rawExpression: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ResultType'
+     */
+    readonly resultType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -110,35 +131,35 @@ export namespace DurableStore {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<DurableStore, DurableStore.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<FormulaExpression, FormulaExpression.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof DurableStore.Props = keyof DurableStore.Props,
-  > = $Osdk.Instance<DurableStore, OPTIONS, K>;
+    K extends keyof FormulaExpression.Props = keyof FormulaExpression.Props,
+  > = $Osdk.Instance<FormulaExpression, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof DurableStore.Props = keyof DurableStore.Props,
+    K extends keyof FormulaExpression.Props = keyof FormulaExpression.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface DurableStore extends $ObjectTypeDefinition {
+export interface FormulaExpression extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'DurableStore';
+  apiName: 'FormulaExpression';
   primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: DurableStore.ObjectSet;
-    props: DurableStore.Props;
-    linksType: DurableStore.Links;
-    strictProps: DurableStore.StrictProps;
+    objectSet: FormulaExpression.ObjectSet;
+    props: FormulaExpression.Props;
+    linksType: FormulaExpression.Links;
+    strictProps: FormulaExpression.StrictProps;
     requiredProps: 'entityId';
-    apiName: 'DurableStore';
-    description: 'Persistent storage layer managing IndexedDB, draft policies, and in-flight transaction state.';
-    displayName: 'Durable Store';
+    apiName: 'FormulaExpression';
+    description: 'A parsed formula expression evaluated by the Hyokeisan formula engine.';
+    displayName: 'Formula Expression';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,13 +167,13 @@ export interface DurableStore extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      persistedSnapshot: $ObjectMetadata.Link<GridSnapshot, false>;
+      parentSheet: $ObjectMetadata.Link<Sheet, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,15 +182,15 @@ export interface DurableStore extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DraftPolicy'
+       *   display name: 'CreatedAt'
        */
-      draftPolicy: $PropertyDef<'string', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,6 +206,12 @@ export interface DurableStore extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EvaluationDepth'
+       */
+      evaluationDepth: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -197,27 +224,39 @@ export interface DurableStore extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HasInflightTransaction'
+       *   display name: 'IsCircular'
        */
-      hasInflightTransaction: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isCircular: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'HasPendingUnload'
+       *   display name: 'NormalizedExpression'
        */
-      hasPendingUnload: $PropertyDef<'boolean', 'nullable', 'single'>;
+      normalizedExpression: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastSyncedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastSyncedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StoreName'
+       *   display name: 'RawExpression'
        */
-      storeName: $PropertyDef<'string', 'nullable', 'single'>;
+      rawExpression: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ResultType'
+       */
+      resultType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -231,7 +270,7 @@ export interface DurableStore extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.DurableStore';
+    rid: 'ri.FormulaExpression';
     status: 'ACTIVE';
     titleProperty: 'entityId';
     type: 'object';
@@ -239,13 +278,13 @@ export interface DurableStore extends $ObjectTypeDefinition {
   };
 }
 
-export const DurableStore = {
+export const FormulaExpression = {
   type: 'object',
-  apiName: 'DurableStore',
+  apiName: 'FormulaExpression',
   osdkMetadata: $osdkMetadata,
   primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.DurableStore',
+    rid: 'ri.FormulaExpression',
   },
-} satisfies DurableStore & { internalDoNotUseMetadata: { rid: string } } as DurableStore;
+} satisfies FormulaExpression & { internalDoNotUseMetadata: { rid: string } } as FormulaExpression;

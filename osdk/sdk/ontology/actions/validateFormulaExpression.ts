@@ -8,20 +8,14 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace validateSnapshotIntegrity {
+export namespace validateFormulaExpression {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    capturedAt: {
-      displayName: 'CapturedAt';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
-    };
-    cellCount: {
-      displayName: 'CellCount';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -41,6 +35,12 @@ export namespace validateSnapshotIntegrity {
       nullable: false;
       type: 'string';
     };
+    evaluationDepth: {
+      displayName: 'EvaluationDepth';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -53,22 +53,40 @@ export namespace validateSnapshotIntegrity {
       nullable: false;
       type: 'string';
     };
-    isCorrupt: {
-      displayName: 'IsCorrupt';
+    isCircular: {
+      displayName: 'IsCircular';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'boolean';
     };
-    snapshotDigest: {
-      displayName: 'SnapshotDigest';
+    normalizedExpression: {
+      displayName: 'NormalizedExpression';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    storageBackend: {
-      displayName: 'StorageBackend';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
+      type: 'string';
+    };
+    rawExpression: {
+      displayName: 'RawExpression';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    resultType: {
+      displayName: 'ResultType';
+      multiplicity: false;
+      nullable: false;
       type: 'string';
     };
     updatedAt: {
@@ -86,12 +104,10 @@ export namespace validateSnapshotIntegrity {
   };
 
   /**
-   * Check snapshot digest and cell count for corruption or near-limit conditions.
+   * Parses and validates a formula expression, detecting circular references and computing evaluation depth.
    */
   export interface Params {
-    readonly capturedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
-
-    readonly cellCount: ActionParam.PrimitiveType<'integer'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -99,15 +115,23 @@ export namespace validateSnapshotIntegrity {
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
+    readonly evaluationDepth?: ActionParam.PrimitiveType<'integer'> | null;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isCorrupt: ActionParam.PrimitiveType<'boolean'>;
+    readonly isCircular?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly snapshotDigest: ActionParam.PrimitiveType<'string'>;
+    readonly normalizedExpression: ActionParam.PrimitiveType<'string'>;
 
-    readonly storageBackend?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly rawExpression: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly resultType: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,68 +141,71 @@ export namespace validateSnapshotIntegrity {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Check snapshot digest and cell count for corruption or near-limit conditions.
+     * Parses and validates a formula expression, detecting circular references and computing evaluation depth.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: validateSnapshotIntegrity.Params,
+      args: validateFormulaExpression.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<validateSnapshotIntegrity.Params>,
+      args: ReadonlyArray<validateFormulaExpression.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Check snapshot digest and cell count for corruption or near-limit conditions.
+ * Parses and validates a formula expression, detecting circular references and computing evaluation depth.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} [capturedAt]
- * @param {ActionParam.PrimitiveType<"integer">} cellCount
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"integer">} [evaluationDepth]
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isCorrupt
- * @param {ActionParam.PrimitiveType<"string">} snapshotDigest
- * @param {ActionParam.PrimitiveType<"string">} [storageBackend]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isCircular]
+ * @param {ActionParam.PrimitiveType<"string">} normalizedExpression
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} rawExpression
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} resultType
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface validateSnapshotIntegrity extends ActionDefinition<validateSnapshotIntegrity.Signatures> {
+export interface validateFormulaExpression extends ActionDefinition<validateFormulaExpression.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'validateSnapshotIntegrity';
-    description: 'Check snapshot digest and cell count for corruption or near-limit conditions.';
-    displayName: 'Validate Snapshot Integrity';
+    apiName: 'validateFormulaExpression';
+    description: 'Parses and validates a formula expression, detecting circular references and computing evaluation depth.';
+    displayName: 'Validate Formula Expression';
     modifiedEntities: {
-      GridSnapshot: {
+      FormulaExpression: {
         created: true;
         modified: false;
       };
     };
-    parameters: validateSnapshotIntegrity.ParamsDefinition;
-    rid: 'ri.action.validate-snapshot-integrity';
+    parameters: validateFormulaExpression.ParamsDefinition;
+    rid: 'ri.action.validate-formula-expression';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'validate-snapshot-integrity';
+    unsanitizedApiName: 'validate-formula-expression';
 
-    signatures: validateSnapshotIntegrity.Signatures;
+    signatures: validateFormulaExpression.Signatures;
   };
-  apiName: 'validateSnapshotIntegrity';
+  apiName: 'validateFormulaExpression';
   type: 'action';
-  unsanitizedApiName: 'validate-snapshot-integrity';
+  unsanitizedApiName: 'validate-formula-expression';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const validateSnapshotIntegrity: validateSnapshotIntegrity = {
-  apiName: 'validateSnapshotIntegrity',
+export const validateFormulaExpression: validateFormulaExpression = {
+  apiName: 'validateFormulaExpression',
   type: 'action',
-  unsanitizedApiName: 'validate-snapshot-integrity',
+  unsanitizedApiName: 'validate-formula-expression',
   osdkMetadata: $osdkMetadata,
 };

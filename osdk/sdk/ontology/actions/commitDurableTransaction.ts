@@ -11,17 +11,29 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace commitDurableTransaction {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    commitSequence: {
+      displayName: 'CommitSequence';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
+    committedAt: {
+      displayName: 'CommittedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    draftPolicy: {
-      displayName: 'DraftPolicy';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -47,26 +59,20 @@ export namespace commitDurableTransaction {
       nullable: false;
       type: 'string';
     };
-    hasInflightTransaction: {
-      displayName: 'HasInflightTransaction';
-      multiplicity: false;
-      nullable: false;
-      type: 'boolean';
-    };
-    hasPendingUnload: {
-      displayName: 'HasPendingUnload';
-      multiplicity: false;
-      nullable: false;
-      type: 'boolean';
-    };
-    lastSyncedAt: {
-      displayName: 'LastSyncedAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
-    storeName: {
-      displayName: 'StoreName';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    statusLabel: {
+      displayName: 'StatusLabel';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,12 +92,16 @@ export namespace commitDurableTransaction {
   };
 
   /**
-   * Finalize an in-flight transaction and flush pending writes to persistent storage.
+   * Commits a validated workbook mutation as a durable transaction with egress policy enforcement.
    */
   export interface Params {
-    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly draftPolicy?: ActionParam.PrimitiveType<'string'> | null;
+    readonly commitSequence: ActionParam.PrimitiveType<'integer'>;
+
+    readonly committedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -101,13 +111,11 @@ export namespace commitDurableTransaction {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly hasInflightTransaction: ActionParam.PrimitiveType<'boolean'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly hasPendingUnload: ActionParam.PrimitiveType<'boolean'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly lastSyncedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
-
-    readonly storeName: ActionParam.PrimitiveType<'string'>;
+    readonly statusLabel: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +125,7 @@ export namespace commitDurableTransaction {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Finalize an in-flight transaction and flush pending writes to persistent storage.
+     * Commits a validated workbook mutation as a durable transaction with egress policy enforcement.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: commitDurableTransaction.Params,
@@ -132,32 +140,33 @@ export namespace commitDurableTransaction {
 }
 
 /**
- * Finalize an in-flight transaction and flush pending writes to persistent storage.
+ * Commits a validated workbook mutation as a durable transaction with egress policy enforcement.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"integer">} commitSequence
+ * @param {ActionParam.PrimitiveType<"timestamp">} committedAt
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} [draftPolicy]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} hasInflightTransaction
- * @param {ActionParam.PrimitiveType<"boolean">} hasPendingUnload
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastSyncedAt]
- * @param {ActionParam.PrimitiveType<"string">} storeName
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} statusLabel
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface commitDurableTransaction extends ActionDefinition<commitDurableTransaction.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'commitDurableTransaction';
-    description: 'Finalize an in-flight transaction and flush pending writes to persistent storage.';
+    description: 'Commits a validated workbook mutation as a durable transaction with egress policy enforcement.';
     displayName: 'Commit Durable Transaction';
     modifiedEntities: {
-      DurableStore: {
+      DurableTransaction: {
         created: true;
         modified: false;
       };

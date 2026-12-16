@@ -1,6 +1,8 @@
-export { DurableStore } from './objects/DurableStore.js';
-export { FormulaEngine } from './objects/FormulaEngine.js';
-export { GridCell } from './objects/GridCell.js';
+export { DurableTransaction } from './objects/DurableTransaction.js';
+export { EvidenceArtifact } from './objects/EvidenceArtifact.js';
+export { FormulaExpression } from './objects/FormulaExpression.js';
+export { RepositoryAnchor } from './objects/RepositoryAnchor.js';
 export { GridSnapshot } from './objects/GridSnapshot.js';
-export { LegacyWorkbook } from './objects/LegacyWorkbook.js';
-export { WorkbookSheet } from './objects/WorkbookSheet.js';
+export { SekaiShushuDomain } from './objects/SekaiShushuDomain.js';
+export { Sheet } from './objects/Sheet.js';
+export { Workbook } from './objects/Workbook.js';

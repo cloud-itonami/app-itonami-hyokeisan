@@ -11,10 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace captureGridSnapshot {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     capturedAt: {
       displayName: 'CapturedAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
     };
     cellCount: {
@@ -22,6 +28,18 @@ export namespace captureGridSnapshot {
       multiplicity: false;
       nullable: false;
       type: 'integer';
+    };
+    checksumDigest: {
+      displayName: 'ChecksumDigest';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    compressionRatio: {
+      displayName: 'CompressionRatio';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -53,20 +71,20 @@ export namespace captureGridSnapshot {
       nullable: false;
       type: 'string';
     };
-    isCorrupt: {
-      displayName: 'IsCorrupt';
+    isNearLimit: {
+      displayName: 'IsNearLimit';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'boolean';
     };
-    snapshotDigest: {
-      displayName: 'SnapshotDigest';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    storageBackend: {
-      displayName: 'StorageBackend';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -86,12 +104,18 @@ export namespace captureGridSnapshot {
   };
 
   /**
-   * Create an immutable snapshot of the current workbook grid state for persistence.
+   * Creates an immutable snapshot of the current sheet grid state with checksum verification.
    */
   export interface Params {
-    readonly capturedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly capturedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly cellCount: ActionParam.PrimitiveType<'integer'>;
+
+    readonly checksumDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly compressionRatio?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -103,11 +127,11 @@ export namespace captureGridSnapshot {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isCorrupt: ActionParam.PrimitiveType<'boolean'>;
+    readonly isNearLimit?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly snapshotDigest: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly storageBackend?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace captureGridSnapshot {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Create an immutable snapshot of the current workbook grid state for persistence.
+     * Creates an immutable snapshot of the current sheet grid state with checksum verification.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: captureGridSnapshot.Params,
@@ -132,29 +156,32 @@ export namespace captureGridSnapshot {
 }
 
 /**
- * Create an immutable snapshot of the current workbook grid state for persistence.
+ * Creates an immutable snapshot of the current sheet grid state with checksum verification.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} [capturedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} capturedAt
  * @param {ActionParam.PrimitiveType<"integer">} cellCount
+ * @param {ActionParam.PrimitiveType<"string">} checksumDigest
+ * @param {ActionParam.PrimitiveType<"double">} [compressionRatio]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isCorrupt
- * @param {ActionParam.PrimitiveType<"string">} snapshotDigest
- * @param {ActionParam.PrimitiveType<"string">} [storageBackend]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isNearLimit]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface captureGridSnapshot extends ActionDefinition<captureGridSnapshot.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'captureGridSnapshot';
-    description: 'Create an immutable snapshot of the current workbook grid state for persistence.';
+    description: 'Creates an immutable snapshot of the current sheet grid state with checksum verification.';
     displayName: 'Capture Grid Snapshot';
     modifiedEntities: {
       GridSnapshot: {

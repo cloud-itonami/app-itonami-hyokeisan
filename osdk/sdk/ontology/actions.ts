@@ -1,5 +1,5 @@
 export { captureGridSnapshot } from './actions/captureGridSnapshot.js';
 export { commitDurableTransaction } from './actions/commitDurableTransaction.js';
-export { evaluateCellFormula } from './actions/evaluateCellFormula.js';
-export { migrateLegacyWorkbook } from './actions/migrateLegacyWorkbook.js';
-export { validateSnapshotIntegrity } from './actions/validateSnapshotIntegrity.js';
+export { recordEvidenceArtifact } from './actions/recordEvidenceArtifact.js';
+export { recoverCorruptedWorkbook } from './actions/recoverCorruptedWorkbook.js';
+export { validateFormulaExpression } from './actions/validateFormulaExpression.js';

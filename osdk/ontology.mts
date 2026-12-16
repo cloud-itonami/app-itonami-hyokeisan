@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,60 +34,128 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-hyokeisan under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
-export const objWorkbookSheet = defineObject({
-  apiName: "WorkbookSheet",
-  displayName: "Workbook Sheet",
-  pluralDisplayName: "Workbook Sheets",
-  description: "A single sheet within an Itonami Hyokeisan workbook, containing ordered cell regions.",
+export const objWorkbook = defineObject({
+  apiName: "Workbook",
+  displayName: "Workbook",
+  pluralDisplayName: "Workbooks",
+  description: "A Hyokeisan spreadsheet workbook containing sheets, formulas, and cell data.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    title: str(),
+    sheetCount: int(),
+    lastModified: ts(),
+    isCorrupted: bool(),
+    storageBytes: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objSheet = defineObject({
+  apiName: "Sheet",
+  displayName: "Sheet",
+  pluralDisplayName: "Sheets",
+  description: "A single sheet within a Hyokeisan workbook containing a grid of cells.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -93,61 +164,42 @@ export const objWorkbookSheet = defineObject({
     sheetName: str(),
     rowExtent: int(),
     columnExtent: int(),
-    isDefault: bool(),
-    lastModified: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    formulaCellCount: int(),
+    isDirty: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objGridCell = defineObject({
-  apiName: "GridCell",
-  displayName: "Grid Cell",
-  pluralDisplayName: "Grid Cells",
-  description: "An individual cell within a workbook sheet holding a value, formula, or metadata.",
+export const objFormulaExpression = defineObject({
+  apiName: "FormulaExpression",
+  displayName: "Formula Expression",
+  pluralDisplayName: "Formula Expressions",
+  description: "A parsed formula expression evaluated by the Hyokeisan formula engine.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    cellAddress: str(),
-    rawValue: str(),
-    computedValue: dbl(),
-    formulaText: str(),
-    isMultiline: bool(),
-    isScalarInput: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objFormulaEngine = defineObject({
-  apiName: "FormulaEngine",
-  displayName: "Formula Engine",
-  pluralDisplayName: "Formula Engines",
-  description: "The Wasm-compiled formula evaluation engine that processes cell expressions.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    engineVersion: str(),
-    supportsDecimalFixedPoint: bool(),
-    supportsExactDivision: bool(),
-    maxFormulaDepth: int(),
-    lastAuditTimestamp: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    rawExpression: str(),
+    normalizedExpression: str(),
+    resultType: str(),
+    evaluationDepth: int(),
+    isCircular: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -157,87 +209,117 @@ export const objGridSnapshot = defineObject({
   apiName: "GridSnapshot",
   displayName: "Grid Snapshot",
   pluralDisplayName: "Grid Snapshots",
-  description: "An immutable point-in-time capture of a workbook grid state for persistence and recovery.",
+  description: "An immutable point-in-time capture of a sheet's cell grid state.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    snapshotDigest: str(),
-    cellCount: int(),
-    isCorrupt: bool(),
     capturedAt: ts(),
-    storageBackend: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    cellCount: int(),
+    checksumDigest: str(),
+    isNearLimit: bool(),
+    compressionRatio: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objDurableStore = defineObject({
-  apiName: "DurableStore",
-  displayName: "Durable Store",
-  pluralDisplayName: "Durable Stores",
-  description: "Persistent storage layer managing IndexedDB, draft policies, and in-flight transaction state.",
+export const objDurableTransaction = defineObject({
+  apiName: "DurableTransaction",
+  displayName: "Durable Transaction",
+  pluralDisplayName: "Durable Transactions",
+  description: "A transactional commit record for workbook state changes with integrity guarantees.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    storeName: str(),
-    hasPendingUnload: bool(),
-    hasInflightTransaction: bool(),
-    draftPolicy: str(),
-    lastSyncedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    commitSequence: int(),
+    committedAt: ts(),
+    statusLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objLegacyWorkbook = defineObject({
-  apiName: "LegacyWorkbook",
-  displayName: "Legacy Workbook",
-  pluralDisplayName: "Legacy Workbooks",
-  description: "A workbook imported from a legacy format requiring migration and normalization.",
+export const objEvidenceArtifact = defineObject({
+  apiName: "EvidenceArtifact",
+  displayName: "Evidence Artifact",
+  pluralDisplayName: "Evidence Artifacts",
+  description: "A test or audit evidence record documenting a specific Hyokeisan behavior or recovery scenario.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    sourceFormat: str(),
-    hasCorruptPrefix: bool(),
-    hasUntitledSheets: bool(),
-    migrationStatus: str(),
-    importedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    evidenceType: str(),
+    scenarioName: str(),
+    passRate: dbl(),
+    isReproducible: bool(),
+    recordedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkSheetContainsCell = defineLink({
-  apiName: "sheetContainsCell",
+export const linkWorkbookContainsSheet = defineLink({
+  apiName: "workbookContainsSheet",
   one: {
-    object: objWorkbookSheet,
+    object: objWorkbook,
     metadata: {
-      apiName: "cells",
-      displayName: "cells",
-      pluralDisplayName: "cells",
+      apiName: "sheets",
+      displayName: "sheets",
+      pluralDisplayName: "sheets",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objGridCell,
+    object: objSheet,
+    metadata: {
+      apiName: "parentWorkbook",
+      displayName: "parentWorkbook",
+      pluralDisplayName: "parentWorkbook",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkSheetHoldsFormula = defineLink({
+  apiName: "sheetHoldsFormula",
+  one: {
+    object: objSheet,
+    metadata: {
+      apiName: "formulas",
+      displayName: "formulas",
+      pluralDisplayName: "formulas",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objFormulaExpression,
     metadata: {
       apiName: "parentSheet",
       displayName: "parentSheet",
@@ -248,33 +330,10 @@ export const linkSheetContainsCell = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkCellEvaluatedBy = defineLink({
-  apiName: "cellEvaluatedBy",
+export const linkSheetHasSnapshot = defineLink({
+  apiName: "sheetHasSnapshot",
   one: {
-    object: objGridCell,
-    metadata: {
-      apiName: "evaluatingEngines",
-      displayName: "evaluatingEngines",
-      pluralDisplayName: "evaluatingEngines",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objFormulaEngine,
-    metadata: {
-      apiName: "evaluatedCell",
-      displayName: "evaluatedCell",
-      pluralDisplayName: "evaluatedCell",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkSheetSnapshottedAs = defineLink({
-  apiName: "sheetSnapshottedAs",
-  one: {
-    object: objWorkbookSheet,
+    object: objSheet,
     metadata: {
       apiName: "snapshots",
       displayName: "snapshots",
@@ -285,129 +344,118 @@ export const linkSheetSnapshottedAs = defineLink({
   toMany: {
     object: objGridSnapshot,
     metadata: {
-      apiName: "sourceSheet",
-      displayName: "sourceSheet",
-      pluralDisplayName: "sourceSheet",
+      apiName: "parentSheet",
+      displayName: "parentSheet",
+      pluralDisplayName: "parentSheet",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkSnapshotPersistedIn = defineLink({
-  apiName: "snapshotPersistedIn",
+export const linkSnapshotValidatedByTransaction = defineLink({
+  apiName: "snapshotValidatedByTransaction",
   one: {
     object: objGridSnapshot,
     metadata: {
-      apiName: "persistingStores",
-      displayName: "persistingStores",
-      pluralDisplayName: "persistingStores",
+      apiName: "transactions",
+      displayName: "transactions",
+      pluralDisplayName: "transactions",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objDurableStore,
+    object: objDurableTransaction,
     metadata: {
-      apiName: "persistedSnapshot",
-      displayName: "persistedSnapshot",
-      pluralDisplayName: "persistedSnapshot",
+      apiName: "validatedSnapshot",
+      displayName: "validatedSnapshot",
+      pluralDisplayName: "validatedSnapshot",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkLegacyMigratedTo = defineLink({
-  apiName: "legacyMigratedTo",
+export const linkTransactionProducesEvidence = defineLink({
+  apiName: "transactionProducesEvidence",
   one: {
-    object: objLegacyWorkbook,
+    object: objDurableTransaction,
     metadata: {
-      apiName: "migratedSheets",
-      displayName: "migratedSheets",
-      pluralDisplayName: "migratedSheets",
+      apiName: "evidenceRecords",
+      displayName: "evidenceRecords",
+      pluralDisplayName: "evidenceRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objWorkbookSheet,
+    object: objEvidenceArtifact,
     metadata: {
-      apiName: "sourceLegacy",
-      displayName: "sourceLegacy",
-      pluralDisplayName: "sourceLegacy",
+      apiName: "producingTransaction",
+      displayName: "producingTransaction",
+      pluralDisplayName: "producingTransaction",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const actionEvaluateCellFormula = defineCreateObjectAction({
-  objectType: objGridCell,
-  apiName: "evaluate-cell-formula",
-  displayName: "Evaluate Cell Formula",
-  description: "Trigger formula evaluation for a cell using the FormulaEngine, updating computedValue.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    cellAddress: reqStr(),
-    rawValue: reqStr(),
-    computedValue: reqDbl(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "hyokeisanWorkbookToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "hyokeisanWorkbookGovernedRecords",
+      displayName: "hyokeisanWorkbookGovernedRecords",
+      pluralDisplayName: "hyokeisanWorkbookGovernedRecords",
+      visibility: "NORMAL",
+    },
   },
+  toMany: {
+    object: objWorkbook,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "hyokeisanWorkbookToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "hyokeisanWorkbookDomainItems",
+      displayName: "hyokeisanWorkbookDomainItems",
+      pluralDisplayName: "hyokeisanWorkbookDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objWorkbook,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionCaptureGridSnapshot = defineCreateObjectAction({
   objectType: objGridSnapshot,
   apiName: "capture-grid-snapshot",
   displayName: "Capture Grid Snapshot",
-  description: "Create an immutable snapshot of the current workbook grid state for persistence.",
+  description: "Creates an immutable snapshot of the current sheet grid state with checksum verification.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    snapshotDigest: reqStr(),
+    capturedAt: reqTs(),
     cellCount: reqInt(),
-    isCorrupt: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionMigrateLegacyWorkbook = defineCreateObjectAction({
-  objectType: objLegacyWorkbook,
-  apiName: "migrate-legacy-workbook",
-  displayName: "Migrate Legacy Workbook",
-  description: "Run the migration pipeline to normalize a legacy workbook into current format.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    sourceFormat: reqStr(),
-    hasCorruptPrefix: reqBool(),
-    hasUntitledSheets: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionValidateSnapshotIntegrity = defineCreateObjectAction({
-  objectType: objGridSnapshot,
-  apiName: "validate-snapshot-integrity",
-  displayName: "Validate Snapshot Integrity",
-  description: "Check snapshot digest and cell count for corruption or near-limit conditions.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    snapshotDigest: reqStr(),
-    cellCount: reqInt(),
-    isCorrupt: reqBool(),
+    checksumDigest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -417,16 +465,73 @@ export const actionValidateSnapshotIntegrity = defineCreateObjectAction({
 });
 
 export const actionCommitDurableTransaction = defineCreateObjectAction({
-  objectType: objDurableStore,
+  objectType: objDurableTransaction,
   apiName: "commit-durable-transaction",
   displayName: "Commit Durable Transaction",
-  description: "Finalize an in-flight transaction and flush pending writes to persistent storage.",
+  description: "Commits a validated workbook mutation as a durable transaction with egress policy enforcement.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    storeName: reqStr(),
-    hasPendingUnload: reqBool(),
-    hasInflightTransaction: reqBool(),
+    commitSequence: reqInt(),
+    committedAt: reqTs(),
+    statusLabel: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionValidateFormulaExpression = defineCreateObjectAction({
+  objectType: objFormulaExpression,
+  apiName: "validate-formula-expression",
+  displayName: "Validate Formula Expression",
+  description: "Parses and validates a formula expression, detecting circular references and computing evaluation depth.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    rawExpression: reqStr(),
+    normalizedExpression: reqStr(),
+    resultType: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRecoverCorruptedWorkbook = defineCreateObjectAction({
+  objectType: objWorkbook,
+  apiName: "recover-corrupted-workbook",
+  displayName: "Recover Corrupted Workbook",
+  description: "Attempts integrity recovery on a workbook flagged as corrupted, producing a recovery evidence artifact.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    title: reqStr(),
+    sheetCount: reqInt(),
+    lastModified: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRecordEvidenceArtifact = defineCreateObjectAction({
+  objectType: objEvidenceArtifact,
+  apiName: "record-evidence-artifact",
+  displayName: "Record Evidence Artifact",
+  description: "Registers a test or audit evidence record linked to a durable transaction outcome.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    evidenceType: reqStr(),
+    scenarioName: reqStr(),
+    passRate: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

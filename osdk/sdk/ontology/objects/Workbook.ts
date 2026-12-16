@@ -1,7 +1,9 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { GridCell } from './GridCell.js';
+import type { Sheet } from './Sheet.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,26 +17,37 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace FormulaEngine {
+export namespace Workbook {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'engineVersion'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'lastAuditTimestamp'
-    | 'maxFormulaDepth'
-    | 'supportsDecimalFixedPoint'
-    | 'supportsExactDivision'
+    | 'isCorrupted'
+    | 'lastModified'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sheetCount'
+    | 'storageBytes'
+    | 'title'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly evaluatedCell: $SingleLinkAccessor<GridCell>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly sheets: Sheet.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -47,12 +60,6 @@ export namespace FormulaEngine {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EngineVersion'
-     */
-    readonly engineVersion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +81,45 @@ export namespace FormulaEngine {
     /**
      *   property status: active
      *
-     *   display name: 'LastAuditTimestamp'
+     *   display name: 'IsCorrupted'
      */
-    readonly lastAuditTimestamp: $PropType['timestamp'] | undefined;
+    readonly isCorrupted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MaxFormulaDepth'
+     *   display name: 'LastModified'
      */
-    readonly maxFormulaDepth: $PropType['integer'] | undefined;
+    readonly lastModified: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SupportsDecimalFixedPoint'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly supportsDecimalFixedPoint: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SupportsExactDivision'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly supportsExactDivision: $PropType['boolean'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SheetCount'
+     */
+    readonly sheetCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBytes'
+     */
+    readonly storageBytes: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Title'
+     */
+    readonly title: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -110,35 +135,35 @@ export namespace FormulaEngine {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<FormulaEngine, FormulaEngine.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Workbook, Workbook.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof FormulaEngine.Props = keyof FormulaEngine.Props,
-  > = $Osdk.Instance<FormulaEngine, OPTIONS, K>;
+    K extends keyof Workbook.Props = keyof Workbook.Props,
+  > = $Osdk.Instance<Workbook, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof FormulaEngine.Props = keyof FormulaEngine.Props,
+    K extends keyof Workbook.Props = keyof Workbook.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface FormulaEngine extends $ObjectTypeDefinition {
+export interface Workbook extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'FormulaEngine';
+  apiName: 'Workbook';
   primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: FormulaEngine.ObjectSet;
-    props: FormulaEngine.Props;
-    linksType: FormulaEngine.Links;
-    strictProps: FormulaEngine.StrictProps;
+    objectSet: Workbook.ObjectSet;
+    props: Workbook.Props;
+    linksType: Workbook.Links;
+    strictProps: Workbook.StrictProps;
     requiredProps: 'entityId';
-    apiName: 'FormulaEngine';
-    description: 'The Wasm-compiled formula evaluation engine that processes cell expressions.';
-    displayName: 'Formula Engine';
+    apiName: 'Workbook';
+    description: 'A Hyokeisan spreadsheet workbook containing sheets, formulas, and cell data.';
+    displayName: 'Workbook';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,18 +171,26 @@ export interface FormulaEngine extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      evaluatedCell: $ObjectMetadata.Link<GridCell, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      sheets: $ObjectMetadata.Link<Sheet, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -170,12 +203,6 @@ export interface FormulaEngine extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EngineVersion'
-       */
-      engineVersion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +224,45 @@ export interface FormulaEngine extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastAuditTimestamp'
+       *   display name: 'IsCorrupted'
        */
-      lastAuditTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isCorrupted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MaxFormulaDepth'
+       *   display name: 'LastModified'
        */
-      maxFormulaDepth: $PropertyDef<'integer', 'nullable', 'single'>;
+      lastModified: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SupportsDecimalFixedPoint'
+       *   display name: 'OntologyVerificationState'
        */
-      supportsDecimalFixedPoint: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SupportsExactDivision'
+       *   display name: 'RepositoryAnchorId'
        */
-      supportsExactDivision: $PropertyDef<'boolean', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SheetCount'
+       */
+      sheetCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBytes'
+       */
+      storageBytes: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Title'
+       */
+      title: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -231,7 +276,7 @@ export interface FormulaEngine extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.FormulaEngine';
+    rid: 'ri.Workbook';
     status: 'ACTIVE';
     titleProperty: 'entityId';
     type: 'object';
@@ -239,13 +284,13 @@ export interface FormulaEngine extends $ObjectTypeDefinition {
   };
 }
 
-export const FormulaEngine = {
+export const Workbook = {
   type: 'object',
-  apiName: 'FormulaEngine',
+  apiName: 'Workbook',
   osdkMetadata: $osdkMetadata,
   primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.FormulaEngine',
+    rid: 'ri.Workbook',
   },
-} satisfies FormulaEngine & { internalDoNotUseMetadata: { rid: string } } as FormulaEngine;
+} satisfies Workbook & { internalDoNotUseMetadata: { rid: string } } as Workbook;

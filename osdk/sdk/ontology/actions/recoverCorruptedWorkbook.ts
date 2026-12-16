@@ -8,20 +8,14 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace evaluateCellFormula {
+export namespace recoverCorruptedWorkbook {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    cellAddress: {
-      displayName: 'CellAddress';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
-    };
-    computedValue: {
-      displayName: 'ComputedValue';
-      multiplicity: false;
-      nullable: false;
-      type: 'double';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -47,32 +41,50 @@ export namespace evaluateCellFormula {
       nullable: false;
       type: 'string';
     };
-    formulaText: {
-      displayName: 'FormulaText';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    isMultiline: {
-      displayName: 'IsMultiline';
+    isCorrupted: {
+      displayName: 'IsCorrupted';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    isScalarInput: {
-      displayName: 'IsScalarInput';
+    lastModified: {
+      displayName: 'LastModified';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    rawValue: {
-      displayName: 'RawValue';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sheetCount: {
+      displayName: 'SheetCount';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
+    storageBytes: {
+      displayName: 'StorageBytes';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
+    title: {
+      displayName: 'Title';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -92,12 +104,10 @@ export namespace evaluateCellFormula {
   };
 
   /**
-   * Trigger formula evaluation for a cell using the FormulaEngine, updating computedValue.
+   * Attempts integrity recovery on a workbook flagged as corrupted, producing a recovery evidence artifact.
    */
   export interface Params {
-    readonly cellAddress: ActionParam.PrimitiveType<'string'>;
-
-    readonly computedValue: ActionParam.PrimitiveType<'double'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -107,15 +117,21 @@ export namespace evaluateCellFormula {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly formulaText?: ActionParam.PrimitiveType<'string'> | null;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isMultiline?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isCorrupted?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly isScalarInput?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly lastModified: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly rawValue: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sheetCount: ActionParam.PrimitiveType<'integer'>;
+
+    readonly storageBytes?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly title: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,69 +141,71 @@ export namespace evaluateCellFormula {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Trigger formula evaluation for a cell using the FormulaEngine, updating computedValue.
+     * Attempts integrity recovery on a workbook flagged as corrupted, producing a recovery evidence artifact.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: evaluateCellFormula.Params,
+      args: recoverCorruptedWorkbook.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<evaluateCellFormula.Params>,
+      args: ReadonlyArray<recoverCorruptedWorkbook.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Trigger formula evaluation for a cell using the FormulaEngine, updating computedValue.
+ * Attempts integrity recovery on a workbook flagged as corrupted, producing a recovery evidence artifact.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} cellAddress
- * @param {ActionParam.PrimitiveType<"double">} computedValue
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} [formulaText]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isMultiline]
- * @param {ActionParam.PrimitiveType<"boolean">} [isScalarInput]
- * @param {ActionParam.PrimitiveType<"string">} rawValue
+ * @param {ActionParam.PrimitiveType<"boolean">} [isCorrupted]
+ * @param {ActionParam.PrimitiveType<"timestamp">} lastModified
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} sheetCount
+ * @param {ActionParam.PrimitiveType<"integer">} [storageBytes]
+ * @param {ActionParam.PrimitiveType<"string">} title
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface evaluateCellFormula extends ActionDefinition<evaluateCellFormula.Signatures> {
+export interface recoverCorruptedWorkbook extends ActionDefinition<recoverCorruptedWorkbook.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'evaluateCellFormula';
-    description: 'Trigger formula evaluation for a cell using the FormulaEngine, updating computedValue.';
-    displayName: 'Evaluate Cell Formula';
+    apiName: 'recoverCorruptedWorkbook';
+    description: 'Attempts integrity recovery on a workbook flagged as corrupted, producing a recovery evidence artifact.';
+    displayName: 'Recover Corrupted Workbook';
     modifiedEntities: {
-      GridCell: {
+      Workbook: {
         created: true;
         modified: false;
       };
     };
-    parameters: evaluateCellFormula.ParamsDefinition;
-    rid: 'ri.action.evaluate-cell-formula';
+    parameters: recoverCorruptedWorkbook.ParamsDefinition;
+    rid: 'ri.action.recover-corrupted-workbook';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'evaluate-cell-formula';
+    unsanitizedApiName: 'recover-corrupted-workbook';
 
-    signatures: evaluateCellFormula.Signatures;
+    signatures: recoverCorruptedWorkbook.Signatures;
   };
-  apiName: 'evaluateCellFormula';
+  apiName: 'recoverCorruptedWorkbook';
   type: 'action';
-  unsanitizedApiName: 'evaluate-cell-formula';
+  unsanitizedApiName: 'recover-corrupted-workbook';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const evaluateCellFormula: evaluateCellFormula = {
-  apiName: 'evaluateCellFormula',
+export const recoverCorruptedWorkbook: recoverCorruptedWorkbook = {
+  apiName: 'recoverCorruptedWorkbook',
   type: 'action',
-  unsanitizedApiName: 'evaluate-cell-formula',
+  unsanitizedApiName: 'recover-corrupted-workbook',
   osdkMetadata: $osdkMetadata,
 };
