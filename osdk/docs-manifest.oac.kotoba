@@ -6,169 +6,163 @@
   (:schema-version "kotoba/oac/v1")
   (:authority "cloud-itonami/app-itonami-hyokeisan")
   (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
-  (:md-count 27)
+  (:md-count 26)
   (:full-text-held false)
 
   (instance :gov/DocumentationArtifact :md/doc-1
-    (:md/path "AGENTS.md")
+    (:md/path "docs/publication.md")
     (:md/role :doc)
-    (:md/bytes 4739)
-    (:md/sha256 "fd93488093b6b144412b5c3cdea24da703c8f48f72f6594876ef50b6353e66ab"))
+    (:md/bytes 2421)
+    (:md/sha256 "a709cb69d6221dee3db3f76a6eefdb4d7df7dcbc5fe1df983b0c225a63e949d7"))
 
   (instance :gov/DocumentationArtifact :md/doc-2
-    (:md/path "README.md")
-    (:md/role :readme)
-    (:md/bytes 1044)
-    (:md/sha256 "a657a2dd17b0acd666c008d9809aa8f2ca3672eaad1a01acf66a3feffaf266dd"))
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 4741)
+    (:md/sha256 "04749d2bb5a32d8c6ddce2bbfbe6c8e4fb09369e9c2e5e33fbf9064524dea9a2"))
 
   (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 1223)
+    (:md/sha256 "be52256abd28f7172bf209ed245ba4878f3846f03b7ac5f791bf5d17156eb33a"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
     (:md/path "android/README.md")
     (:md/role :readme)
     (:md/bytes 1165)
     (:md/sha256 "7eb3b9bbd12ee524439e5c1af3e2f5df63a6caecb0edaa9c91e5d07eaca5f8f9"))
 
-  (instance :gov/DocumentationArtifact :md/doc-4
-    (:md/path "appview/README.md")
-    (:md/role :readme)
-    (:md/bytes 2901)
-    (:md/sha256 "a9b358a9c97ec1e4794c923ede2815ac0e7bdd0ae397015d7d67a412e376464b"))
-
   (instance :gov/DocumentationArtifact :md/doc-5
-    (:md/path "appview/sheets-mcp-component/README.md")
-    (:md/role :readme)
-    (:md/bytes 1110)
-    (:md/sha256 "0d1cd061738f236f15eb3b6e8677f15778c6a3de1642fd5562684ea4851120e1"))
-
-  (instance :gov/DocumentationArtifact :md/doc-6
     (:md/path "docs/evidence/binary-arithmetic-candidate-20261102.md")
     (:md/role :doc)
     (:md/bytes 1669)
     (:md/sha256 "9e5b1b21213b20a9d58883a6bfa6e66380dc980580f850206ff7a165acd15352"))
 
-  (instance :gov/DocumentationArtifact :md/doc-7
+  (instance :gov/DocumentationArtifact :md/doc-6
     (:md/path "docs/evidence/browser-candidate-20261102.md")
     (:md/role :doc)
     (:md/bytes 3093)
     (:md/sha256 "4c3dd6ad3621fae6c24474acbff017e7785a9d0a79109f303ae299efadd2cb93"))
 
-  (instance :gov/DocumentationArtifact :md/doc-8
+  (instance :gov/DocumentationArtifact :md/doc-7
     (:md/path "docs/evidence/grid-snapshot-20261102.md")
     (:md/role :doc)
     (:md/bytes 2101)
     (:md/sha256 "db955a8209f392d0a3ce31578c8ae6a2470c5ec6ff9746af49760d47ab898dfd"))
 
-  (instance :gov/DocumentationArtifact :md/doc-9
+  (instance :gov/DocumentationArtifact :md/doc-8
     (:md/path "docs/evidence/grid-wasm-20261102.md")
     (:md/role :doc)
     (:md/bytes 1309)
     (:md/sha256 "c3bd018474f3f247c6bfb1e8ea580b9594a3711d9a695602c06ea2170111955e"))
 
-  (instance :gov/DocumentationArtifact :md/doc-10
+  (instance :gov/DocumentationArtifact :md/doc-9
     (:md/path "docs/evidence/hs1-workbook-conversion-20261102.md")
     (:md/role :doc)
     (:md/bytes 1687)
     (:md/sha256 "d2027444dca3d40280eddd1d8cdfa6c02044010060fe080bf17f6fbc20b19a05"))
 
-  (instance :gov/DocumentationArtifact :md/doc-11
+  (instance :gov/DocumentationArtifact :md/doc-10
     (:md/path "docs/evidence/legacy-browser-import-20261102.md")
     (:md/role :doc)
     (:md/bytes 2151)
     (:md/sha256 "9cc43297c8455c1a05948307491b59b5779a37a407c13a7a336e07d19b90a184"))
 
-  (instance :gov/DocumentationArtifact :md/doc-12
+  (instance :gov/DocumentationArtifact :md/doc-11
     (:md/path "docs/evidence/legacy-grid-object-20261102.md")
     (:md/role :doc)
     (:md/bytes 1392)
     (:md/sha256 "d4cc655f1e73883e81ce8301d313ee37e596220afab7fa1c4ed55eb766f65dc0"))
 
-  (instance :gov/DocumentationArtifact :md/doc-13
+  (instance :gov/DocumentationArtifact :md/doc-12
     (:md/path "docs/evidence/legacy-grid-parser-20261102.md")
     (:md/role :doc)
     (:md/bytes 1626)
     (:md/sha256 "1610f472a3acc9dc5a01d1b7129c321ea11f509049181ba5f09c3a2d2fd806a4"))
 
-  (instance :gov/DocumentationArtifact :md/doc-14
+  (instance :gov/DocumentationArtifact :md/doc-13
     (:md/path "docs/evidence/legacy-grid-title-match-20261102.md")
     (:md/role :doc)
     (:md/bytes 1372)
     (:md/sha256 "7a6e30583a60a8f5fa9afa9dd76c820d36ab1a158e217307a58f9fefb8aaa462"))
 
-  (instance :gov/DocumentationArtifact :md/doc-15
+  (instance :gov/DocumentationArtifact :md/doc-14
     (:md/path "docs/evidence/legacy-metadata-parser-20261102.md")
     (:md/role :doc)
     (:md/bytes 1745)
     (:md/sha256 "e0e15e7574248b8afcde0348c78b240ac2d75ff2dcd456904b9ed745c3e678d0"))
 
-  (instance :gov/DocumentationArtifact :md/doc-16
+  (instance :gov/DocumentationArtifact :md/doc-15
     (:md/path "docs/evidence/legacy-near-limit-pull-20261102.md")
     (:md/role :doc)
     (:md/bytes 1134)
     (:md/sha256 "390f2c52786816dc46c39e33b6d5ee96a2ab77267fb5de6e3c662ffea099a1ed"))
 
-  (instance :gov/DocumentationArtifact :md/doc-17
+  (instance :gov/DocumentationArtifact :md/doc-16
     (:md/path "docs/evidence/legacy-pull-browser-20261102.md")
     (:md/role :doc)
     (:md/bytes 1472)
     (:md/sha256 "171bbe8a3a7d055ba2b1bbf085f243bce7b09c28f5e93c0f4e061fa2ba2c402e"))
 
-  (instance :gov/DocumentationArtifact :md/doc-18
+  (instance :gov/DocumentationArtifact :md/doc-17
     (:md/path "docs/evidence/legacy-pull-conversion-20261102.md")
     (:md/role :doc)
     (:md/bytes 1865)
     (:md/sha256 "7df2f7fb0f47eba9e0f4c4cbe81625628675dea60e0c1a00e2f34fe242da2e4b"))
 
-  (instance :gov/DocumentationArtifact :md/doc-19
+  (instance :gov/DocumentationArtifact :md/doc-18
     (:md/path "docs/evidence/legacy-pull-preview-identity-20261102.md")
     (:md/role :doc)
     (:md/bytes 1368)
     (:md/sha256 "f2fa8d993b11d1fab85f7d868f3aea8d121d716401076e9f7623d866a584e473"))
 
-  (instance :gov/DocumentationArtifact :md/doc-20
+  (instance :gov/DocumentationArtifact :md/doc-19
     (:md/path "docs/evidence/legacy-wide-pull-20261102.md")
     (:md/role :doc)
     (:md/bytes 1724)
     (:md/sha256 "c22b8c617c7e4b1718af603c55aee12c639803cd36e52082896b122716edcfb5"))
 
-  (instance :gov/DocumentationArtifact :md/doc-21
+  (instance :gov/DocumentationArtifact :md/doc-20
     (:md/path "docs/evidence/legacy-workbook-conversion-20261102.md")
     (:md/role :doc)
     (:md/bytes 1647)
     (:md/sha256 "4bd8607f42b884ef5386a58b16b21c1bf78b81b018f5267bba26b288e57e522a"))
 
-  (instance :gov/DocumentationArtifact :md/doc-22
+  (instance :gov/DocumentationArtifact :md/doc-21
     (:md/path "docs/evidence/sparse-workbook-candidate-20261102.md")
     (:md/role :doc)
     (:md/bytes 2158)
     (:md/sha256 "6cfca1124e91ae1a7072c97f3d97e19bea638842be0363d572f08d13f7ac2207"))
 
-  (instance :gov/DocumentationArtifact :md/doc-23
+  (instance :gov/DocumentationArtifact :md/doc-22
     (:md/path "docs/evidence/unicode-formula-boundary-20261102.md")
     (:md/role :doc)
     (:md/bytes 2206)
     (:md/sha256 "14b6c9f603f8ce26e956944cdef116d69f8720da83c332abf9310bf2d92f86e0"))
 
-  (instance :gov/DocumentationArtifact :md/doc-24
+  (instance :gov/DocumentationArtifact :md/doc-23
     (:md/path "docs/evidence/workbook-browser-candidate-20261102.md")
     (:md/role :doc)
     (:md/bytes 2849)
     (:md/sha256 "52bd4cacbf5c09e8db8f30989e414fa089eaaf6bdb534766b3768c3f5d2f5f78"))
 
-  (instance :gov/DocumentationArtifact :md/doc-25
+  (instance :gov/DocumentationArtifact :md/doc-24
     (:md/path "docs/evidence/workbook-cross-page-formula-20261102.md")
     (:md/role :doc)
     (:md/bytes 2106)
     (:md/sha256 "2d71c3f67c3bfeb0e682341db01df9504128c8c669b69a871f23b3ce6c9ca617"))
 
-  (instance :gov/DocumentationArtifact :md/doc-26
+  (instance :gov/DocumentationArtifact :md/doc-25
     (:md/path "docs/evidence/workbook-sum-1024-20261102.md")
     (:md/role :doc)
     (:md/bytes 1195)
     (:md/sha256 "42daee47370886fee1d3d416ef915564056cc2f319293ab3fdd5a5d0a0c6614e"))
 
-  (instance :gov/DocumentationArtifact :md/doc-27
+  (instance :gov/DocumentationArtifact :md/doc-26
     (:md/path "docs/sheets-a1-aiueos-dapp.md")
     (:md/role :doc)
-    (:md/bytes 2571)
-    (:md/sha256 "ef9ec9dba7c5eb6c7003cbbb7ad28965d6ce2b596bccbe41b3d02c4e9fc437ec"))
+    (:md/bytes 2861)
+    (:md/sha256 "f35d7579f87076b33d277db532ef3d02225ce3ffb28bc6237cf1c3e9865c3c7a"))
 
 )

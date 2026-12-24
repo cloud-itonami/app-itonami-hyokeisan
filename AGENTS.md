@@ -1,6 +1,6 @@
 # itonami Hyokeisan（表計算） — 旧 etzhayyim-project-sheets — Google Sheets v4 + Microsoft Graph (workbook) compatible spreadsheet API
 
-> 2026-10-31（JUN-700）: Cloudflare Worker の edge facade は退役した。ブラウザ側は静的配信（`appview/README.md`）。
+> 2026-10-31（JUN-700）: Cloudflare Worker の edge facade は退役した。ブラウザ側は静的配信（`docs/publication.md`）。
 > 下の edge 構成図とホストは旧構成の記録で、itonami.app 上には存在しない。
 
 **kazu.itonami.app** — a spreadsheet API whose external surface is shaped like **both**

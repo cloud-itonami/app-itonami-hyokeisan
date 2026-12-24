@@ -14,11 +14,13 @@ app-sheets は **Google Sheets v4 と Microsoft Graph workbook の両方に互�
 
 | 層 | 実体 | 状態 |
 |---|---|---|
-| 判定コア guest | `aiueos/sheets_a1.cljk` — col->idx / idx->col（base-26 互逆: A=0, Z=25, AA=26, AB=27, AAA=702）/ range-class（parse の枝: 単一セル / 閉じた範囲 / 開いた範囲 / シート名のみ / シート全体） | **実装済み・実測** |
+| 判定コア guest | `aiueos/sheets_a1.kotoba` — col->idx / idx->col（base-26 互逆: A=0, Z=25, AA=26, AB=27, AAA=702）/ range-class（parse の枝: 単一セル / 閉じた範囲 / 開いた範囲 / シート名のみ / シート全体） | **実装済み・実測** |
 | 記述子 | `aiueos/sheets-a1.edn` | **実装済み** |
 | parity | `lg/test/sheets/a1_parity_test.cljk` — **実物の a1.cljk を bb で実行**し col 変換・parse 結果と一致 | **実装済み・実測** |
 
-実測: `amu test aiueos/sheets_a1.cljk` → **18/18**（jvm-kir / js / wasm）。
+実測: `amu test aiueos/sheets_a1.kotoba` → **18/18**（jvm-kir / js / wasm、2026-10-20、拡張子が `.cljk` のとき）。
+2026-12-25: `.kotoba` に移し、`scripts/check-core-wasm.py` で Amu selfhost の Wasm を Chrome で実行した。
+parity fixture 15 件とゼロ引数テスト 6 件が一致し、係数を 1 つ変えた変異は不一致になる。
 parity → **15 assertions / 0 failures**（bb 実行）。
 
 ## 実測で判明した2つの正本の事実（docs 記録・repo 側へ提出）
