@@ -19,7 +19,7 @@
   実行 host はスカラーのみ = KIR v3 / i64/direct ABI（kernel/selfhost 両対応）。
 
   テストはゼロ引数 test-*、戻り 1/0:
-  <amu> test aiueos/sheets_a1.cljk"
+  <amu> test aiueos/sheets_a1.kotoba"
   (:export [main col->idx idx->col range-class
             test-col test-col-2 test-col-3 test-idx test-range-class
             test-fail-closed]))

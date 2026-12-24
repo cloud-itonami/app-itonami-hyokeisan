@@ -3,10 +3,7 @@
  :decision "adr-2609111500-cljk-rename-all-clojure-source (com-junkawasaki/root 90-docs/adr; owner instruction 2026-09-11)"
  :rule "value = the extension the file had before the rename. A path ending in .clj.cljk or .cljs.cljk kept it in the name because both platform files existed (or the plain target was taken)."
  :origins
- {"appview/sheets-mcp-component/cljs/scripts/gen-page.cljk" ".cljs"
-  "appview/sheets-mcp-component/cljs/src/sheets_mcp_component/app.cljk" ".cljs"
-  "appview/sheets-mcp-component/cljs/test/sheets_mcp_component/app_test.cljk" ".cljs"
-  "lg/run_tests.cljk" ".clj"
+ {"lg/run_tests.cljk" ".clj"
   "lg/src/sheets/a1.cljk" ".cljc"
   "lg/src/sheets/edn_tx.cljk" ".cljc"
   "lg/src/sheets/gitoffice_normalize.cljk" ".cljc"

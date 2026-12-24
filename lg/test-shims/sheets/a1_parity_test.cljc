@@ -1,5 +1,5 @@
 (ns sheets.a1-parity-test
-  "aiueos/sheets_a1.cljk（判定コア）と sheets.a1 の parity。実関数
+  "aiueos/sheets_a1.kotoba（判定コア）と sheets.a1 の parity。実関数
   parse-range / col->idx / idx->col が guest の判定と一致する。"
   (:require [clojure.test :refer [deftest is testing]]
             [sheets.a1 :as a1]))
